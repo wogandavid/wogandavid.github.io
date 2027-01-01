@@ -33,11 +33,11 @@ function focus(cx,cy,inner,n,c,a=1){let s=lineSeed*9301+49297;const r=()=>(s=(s*
   for(let i=0;i<n;i++){const t=r()*6.283,w=.006+r()*.02,d=inner*(.9+r()*.6),Q=780;g.moveTo(cx+Math.cos(t)*d,cy+Math.sin(t)*d);g.lineTo(cx+Math.cos(t-w)*Q,cy+Math.sin(t-w)*Q);g.lineTo(cx+Math.cos(t+w)*Q,cy+Math.sin(t+w)*Q)}g.fill();g.globalAlpha=1}
 // ---------- stages ----------
 const stages=[
- {jp:'深夜3時',en:'3 AM, living room',say:'You have work at seven.',lo:.34,hi:.74,drift:0,need:5.5,bang:'家、崩壊。',bangEn:'There goes the house.'},
- {jp:'満員電車',en:'The silent commuter train',say:'Nobody has spoken since 1987.',lo:.36,hi:.7,drift:.03,need:6,bang:'運転見合わせ。',bangEn:'Service is suspended.'},
- {jp:'重要会議',en:'Very important meeting',say:'Sales are down. So is your patience.',lo:.38,hi:.68,drift:.06,need:6,bang:'会議、終了。',bangEn:'Meeting adjourned.'},
- {jp:'結婚式',en:'Your ex’s wedding',say:'Speak now, or shake forever.',lo:.4,hi:.67,drift:.09,need:6.5,bang:'式、中止。',bangEn:'The wedding is off.'},
- {jp:'大仏殿',en:'Temple of the Great Buddha',say:'1,200 years of silence. Until you.',lo:.42,hi:.66,drift:.13,need:7,bang:'国宝、消滅。',bangEn:'National treasure, gone.'},
+ {jp:'深夜3時',en:'3 AM, living room',say:'You have work at seven.',hw:.155,drift:.015,fuss:4.6,jump:.7,kick:.5,rush:.15,need:5.5,bang:'家、崩壊。',bangEn:'There goes the house.'},
+ {jp:'満員電車',en:'The silent commuter train',say:'Nobody has spoken since 1987.',hw:.14,drift:.025,fuss:4,jump:.85,kick:.7,rush:.2,need:6,bang:'運転見合わせ。',bangEn:'Service is suspended.'},
+ {jp:'重要会議',en:'Very important meeting',say:'Sales are down. So is your patience.',hw:.128,drift:.035,fuss:3.5,jump:1,kick:.9,rush:.25,need:6,bang:'会議、終了。',bangEn:'Meeting adjourned.'},
+ {jp:'結婚式',en:'Your ex’s wedding',say:'Speak now, or shake forever.',hw:.118,drift:.045,fuss:3.1,jump:1.1,kick:1.1,rush:.3,need:6.5,bang:'式、中止。',bangEn:'The wedding is off.'},
+ {jp:'大仏殿',en:'Temple of the Great Buddha',say:'1,200 years of silence. Until you.',hw:.108,drift:.055,fuss:2.7,jump:1.2,kick:1.3,rush:.35,need:7,bang:'国宝、消滅。',bangEn:'National treasure, gone.'},
 ];
 const LAUGH=['ユサユサ','ブルンッ','キャッキャ','タプンッ'],HARD=['ガクガク','ブンブンッ','グワングワン','ギュンッ'];
 
@@ -77,6 +77,21 @@ A.crash=(v=1,t=0)=>{A.noise(1.3,3200,{t,v:.55*v,to:120,q:.6});A.taiko(.8*v,t);fo
 
 // ---------- input: motion sensor, with drag as the fallback ----------
 let sens=+store.get('sens','1'),E=0,mAcc=0,mN=0,mLast=-1e9,mVal=0,grav=null,seen=false,drag=null,dVal=0,fx=0,fy=0,ax=0,ay=0;
+//CTL
+// The meter is a loose spring, not a readout: it lags your hand, overshoots, and gets livelier as the burp fills.
+// The green zone keeps moving, and every few seconds the baby squirms: the meter gets kicked and the zone jumps.
+let Ev=0,drv=0,zc=.5,zt=.5,fuT=3,fuW=0,fuD=1;
+const SP={k:24,c:3.6};
+function swing(dt,v){drv+=(Math.min(1.5,v)-drv)*(1-Math.exp(-dt/.1));
+  if(st!='play'){E+=(Math.min(1.25,drv)-E)*(1-Math.exp(-dt/.2));Ev=0;return}
+  const s=stages[si],aim=Math.min(1.4,Math.pow(drv,1.25)*1.06*(1+s.rush*G));
+  Ev+=((aim-E)*SP.k-Ev*SP.c)*dt;E+=Ev*dt;if(E<0){E=0;Ev=0}if(E>1.3){E=1.3;Ev=Math.min(0,Ev)}}
+function newZone(){const s=stages[si];zc=zt=.5;fuT=s.fuss*.8;fuW=0;zone=[zc-s.hw,zc+s.hw]}
+function moveZone(dt){const s=stages[si];fuT-=dt;
+  if(fuW>0){fuW-=dt;if(fuW<=0){const lo=.3+s.hw,hi=.92-s.hw;let n=zt+fuD*(.14+Math.random()*.16)*s.jump;if(n<lo||n>hi)n=zt-fuD*.2*s.jump;zt=clamp(n,lo,hi);Ev+=-fuD*s.kick;fuT=s.fuss*(.75+Math.random()*.5);onKick()}}
+  else if(fuT<=0){fuW=.5;fuD=zt>.68?-1:zt<.48?1:Math.random()<.5?-1:1;onFuss()}
+  zc+=(zt-zc)*(1-Math.exp(-dt*3.2));const c=zc+Math.sin(t*1.3)*s.drift;zone=[c-s.hw,c+s.hw]}
+//END
 const FULL=[13,19,28]; // average m/s² that counts as "100%"
 function onMotion(e){let a=e.acceleration;const G=e.accelerationIncludingGravity;
   if(!a||a.x==null){if(!G||G.x==null)return;grav=grav||{x:G.x,y:G.y,z:G.z};for(const k of['x','y','z'])grav[k]+=(G[k]-grav[k])*.1;a={x:G.x-grav.x,y:G.y-grav.y,z:G.z-grav.z}}
@@ -88,7 +103,7 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 function readInput(dt){
   if(mN){mVal=mAcc/mN/FULL[sens];ax=clamp(fx/mN,-45,45);ay=clamp(fy/mN,-45,45);mAcc=mN=fx=fy=0}else if(performance.now()-mLast>150)mVal=ax=ay=0;
   const sp=drag?drag.d/Math.max(dt,.004)/(1500*[.75,1,1.35][sens]):0;if(drag)drag.d=0;dVal+=(sp-dVal)*(1-Math.exp(-dt/.06));
-  E+=(Math.min(1.25,Math.max(mVal,dVal))-E)*(1-Math.exp(-dt/.2));
+  swing(dt,Math.max(mVal,dVal));
   // the mochi baby hangs on a spring
   const k=170,c=9;const pw=950*19/FULL[sens];bb.vx+=(ax*pw-k*bb.x-c*bb.vx)*dt;bb.vy+=(ay*pw-k*bb.y-c*bb.vy)*dt;
   if(drag){bb.vx+=((drag.ox-bb.x)*900-bb.vx*30)*dt;bb.vy+=((drag.oy-bb.y)*900-bb.vy*30)*dt}
@@ -132,7 +147,7 @@ const best=()=>+store.get('best','0'),TIME=24;
 function go(s){st=s;tS=0;done=false;if(s!='result')shot=0}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id==id);$('mute').style.display=id?'none':'block'}
 async function startStage(i){if(busyLoad)return;busyLoad=true;const ld=setTimeout(()=>$('load').style.display='flex',150);let x;try{x=await getStage(i)}finally{clearTimeout(ld);$('load').style.display='none';busyLoad=false}
-  si=i;if(w!=x)setWorld(x);else resetWorld();G=Ht=shock=shV=dmg=0;cutN=0;pops=[];cut=null;rk=null;left=TIME;mult=null;drag=null;babyG.visible=true;flame.visible=false;me.root.visible=true;show(null);go('intro');A.music=false;A.gaan();getStage((i+1)%5).catch(()=>{})}
+  si=i;if(w!=x)setWorld(x);else resetWorld();G=Ht=shock=shV=dmg=0;cutN=0;pops=[];cut=null;rk=null;left=TIME;mult=null;drag=null;newZone();babyG.visible=true;flame.visible=false;me.root.visible=true;show(null);go('intro');A.music=false;A.gaan();getStage((i+1)%5).catch(()=>{})}
 function skip(){if(st=='burp'&&tS>6.5)finish();else if((st=='over'||st=='cry')&&tS>3)finish()}
 const pop=(s,x,y,z,o={})=>pops.push({s,x,y,z,t:0,l:.7,r:rnd(-.25,.25),c:'#fff',...o});
 const boom=n=>{shk=Math.max(shk,calm?n*.2:n)};
@@ -155,6 +170,8 @@ function physics(dt){
       const sgn=s.dir;qd.setFromAxisAngle(s.ax=='x'?V(1,0,0):V(0,0,1),s.ax=='x'?sgn*s.a:-sgn*s.a);s.o.quaternion.copy(s.q).premultiply(qd);if(w.tower&&s.a>1){s.fall=(s.fall||0)+dt*9;s.o.position.y-=s.fall*dt;if(s.ax=='x')s.o.position.z+=sgn*dt*2;else s.o.position.x+=sgn*dt*2;if(s.a>=1.57)s.a=1.56}else s.o.position.y=s.p.y-s.a/1.57*.42}
     else{s.v.y-=9.8*dt;s.o.position.addScaledVector(s.v,dt);spin(s.o,s.w,dt);const gy=ground(s.o.position.x,s.o.position.z)+.25;if(s.o.position.y<gy){s.o.position.y=gy;if(s.v.y<-2){boom(9);A.crash(.5);for(let i=0;i<4;i++)puff(s.o.position.x+rnd(-1,1),gy,s.o.position.z+rnd(-1,1),.9)}s.v.multiplyScalar(0);s.w.multiplyScalar(.0);s.flat=new T3.Quaternion().setFromEuler(eu.set(s.o.up.clone().applyQuaternion(s.o.quaternion).y<0?Math.PI:0,0,0))}if(s.flat)s.o.quaternion.slerp(s.flat,1-Math.exp(-dt*7))}}}
 
+function onFuss(){pop('ジタバタ!',200,H*.51,46,{c:'#ffd75e',l:.8,r:0});pop('Squirm!',200,H*.51+36,20,{c:'#ffd75e',l:.8,r:0});A.taiko(.5)}
+function onKick(){bb.vx+=rnd(-1,1)>0?900:-900;bb.vy-=500;boom(7);navigator.vibrate?.(60)}
 function update(dt0){
   t+=dt0;tS+=dt0;readInput(dt0);const s=stages[si],dt=dt0;shk*=Math.exp(-dt*5);flash=Math.max(0,flash-dt*3);
   const hit=st=='play'||st=='stop';
@@ -163,10 +180,10 @@ function update(dt0){
   let cry=0;
   if(st=='intro'){cry=clamp(tS)*.8;if(tS>2.9){go('play');A.music=true;A.taiko(1);pop('ゆらせ!!',200,H*.34,76,{c:'#fff',l:1})}}
   if(st=='play'){
-    left-=dt;const d=Math.sin(t*1.05)*s.drift;zone=[s.lo+d,s.hi+d];A.fast=left<8;
+    left-=dt;moveZone(dt);A.fast=left<8;
     const inz=E>=zone[0]&&E<=zone[1];
-    if(inz)G+=dt/s.need;else if(E<zone[0]){G=Math.max(0,G-dt*.04);cry=1-E/zone[0]*.6}
-    if(E>zone[1])Ht+=dt*(.16+(E-zone[1])*1.5);else Ht=Math.max(0,Ht-dt*.28);
+    if(inz)G+=dt/s.need;else if(E<zone[0]){G=Math.max(0,G-dt*.06);cry=1-E/zone[0]*.6}
+    if(E>zone[1])Ht+=dt*(.18+(E-zone[1])*1.5);else Ht=Math.max(0,Ht-dt*.2);
     sfxT-=dt*(1+E*3);if(E>.2&&sfxT<0){sfxT=.9;pop(pick(E>zone[1]?HARD:LAUGH),pick([rnd(40,110),rnd(290,360)]),H*rnd(.5,.66),24+E*26,{c:E>zone[1]?'#ff6a55':'#fff'})}
     gigT-=dt;if(inz&&gigT<0){gigT=.9;A.giggle()}
     if(G>(cutN+1)/3&&cutN<2){cut={e:w.people[[2,si%2][cutN]],t:0,d:cutN%2?-1:1};cutN++;A.gaan();boom(9)}
@@ -187,17 +204,17 @@ function update(dt0){
   for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<p.l);if(cut&&(cut.t+=dt)>1.25)cut=null}
 function fail(k){go(k);A.music=false;A.taiko(1);cut=null;G=Math.min(G,.99)}
 
-const RANK=[[0,'見習い','Trainee babysitter'],[3e9,'騒音の達人','Certified public nuisance'],[5e9,'ゲップ王','King of Burps'],[6.3e9,'伝説の子守り','Legendary babysitter']];
+const RANK=[[0,'見習い','Trainee babysitter'],[2.8e9,'騒音の達人','Certified public nuisance'],[4.6e9,'ゲップ王','King of Burps'],[5.8e9,'伝説の子守り','Legendary babysitter']];
 function finish(){const ok=st=='burp';if(st=='result')return;const k=st;go('result');A.level(0,0);
   const L=$('rl');L.replaceChildren();const li=(a,b)=>{const e=document.createElement('li');for(const q of[a,b]){const x=document.createElement('span');x.textContent=q;e.append(x)}L.append(e)};
   if(ok){const sum=[...w.items,...w.people].reduce((a,e)=>a+e.val,0),m=1+mult.t+mult.s*2+mult.c,sc=sum*m;total+=sc;
-    const gr=m>4.1?['神!','Divine']:m>3.3?['お見事!','Magnificent']:m>2.4?['いい感じ!','Nicely shaken']:['ギリギリ!','Barely'];
+    const gr=m>3.9?['神!','Divine']:m>3.1?['お見事!','Magnificent']:m>2.2?['いい感じ!','Nicely shaken']:['ギリギリ!','Barely'];
     $('rj').textContent=gr[0];$('re').textContent=gr[1];$('rt').textContent='The baby feels much better. Nothing else does.';
     li('Damage to the room',yen(sum));li('Speed',`+${mult.t.toFixed(2)}`);li('Sudden stop',`+${(mult.s*2).toFixed(2)}`);li('Restraint',`+${mult.c.toFixed(2)}`);$('rs').textContent=yen(sc);A.taiko(1);[523,659,784,1047].forEach((f,i)=>A.tone(f,.4,{t:i*.1,v:.2}));
     nextFn=si<4?()=>startStage(si+1):ending;btn(si<4?'次へ!':'結果!',si<4?'Next: '+stages[si+1].en:'See your final rank')}
   else{A.gaan();const o=k=='over';$('rj').textContent=o?'やりすぎ!!':'足りない!!';$('re').textContent=o?'Too much shaking':'Not enough shaking';
     $('rt').textContent=o?pick(['The baby has left the atmosphere. It is having a great time.','The baby is now a satellite. It waves every 90 minutes.','The baby has reached the Moon and is annoying it instead.']):pick(['The crying was heard in Osaka. You are in Tokyo.','The baby wins. The baby always wins.','Windows broke. So did you.']);
-    li('Burp power',Math.round(G*100)+'%');li('Hint',o?'Ease off in the red':'Keep it in the green');$('rs').textContent='';nextFn=()=>startStage(si);btn('もう一回!','Try again')}
+    li('Burp power',Math.round(G*100)+'%');li('Hint',o?'Ease off early, it overshoots':'Chase the green when it jumps');$('rs').textContent='';nextFn=()=>startStage(si);btn('もう一回!','Try again')}
   show('result')}
 let nextFn=()=>{};function btn(a,b){const n=$('next');n.textContent=a;const s=document.createElement('small');s.textContent=b;n.append(s)}
 $('next').onclick=()=>{A.init();nextFn()};
@@ -249,10 +266,10 @@ const pj=V(0,0,0);const proj=(p,y=0)=>{pj.copy(p);pj.y+=y;pj.project(cam);return
 function bubble(s,en,x,y,wild){const z=wild?19:15;g.font=z+'px '+POP;const bw=Math.max(g.measureText(s).width,(g.font='13px '+POP,g.measureText(en).width))+26,h=48;x=clamp(x,bw/2+6,W-bw/2-6);
   if(wild){g.beginPath();for(let i=0;i<28;i++){const a=i/28*6.283,q=i%2?1:1.26;g.lineTo(x+Math.cos(a)*bw*.6*q,y+Math.sin(a)*h*.62*q)}g.closePath();fs('#fffdf8',2.5)}else B(x-bw/2,y-h/2,bw,h,'#fffdf8',16,0);
   T(s,x,y-8,z,{f:POP,c:INK,o:0});T(en,x,y+12,13,{f:POP,c:INK,o:0})}
-function gauge(){const x=34,bw=332,y=58,h=20;const X=v=>x+4+clamp(v/1.2)*(bw-8);g.shadowColor='#0009';g.shadowBlur=8;B(x,y,bw,h,'#fff',10,0);g.shadowBlur=0;B(x+3,y+3,bw-6,h-6,'#2b2320',7,0);
+function gauge(){const x=34+(fuW>0&&!calm?Math.sin(t*70)*3:0),bw=332,y=58,h=20;const X=v=>x+4+clamp(v/1.2)*(bw-8);g.shadowColor='#0009';g.shadowBlur=8;B(x,y,bw,h,'#fff',10,0);g.shadowBlur=0;B(x+3,y+3,bw-6,h-6,'#2b2320',7,0);
   g.fillStyle='#3fa45b';g.fillRect(X(zone[0]),y+3,X(zone[1])-X(zone[0]),h-6);g.save();g.beginPath();g.roundRect(x+3,y+3,bw-6,h-6,7);g.clip();g.fillStyle='#b8392e';g.fillRect(X(zone[1]),y+3,bw,h-6);g.restore();
   const n=X(E);B(n-5,y-6,10,h+12,'#fff',5,2);
-  const c=(X(zone[0])+X(zone[1]))/2;T('▲',c,y+h+9,13,{o:3});T(E<zone[0]?'もっとゆらす':E>zone[1]?'やりすぎ!':'いい感じ!',200,y+h+29,21,{o:4});T(E<zone[0]?'Shake more':E>zone[1]?'Too much!':'Just right',200,y+h+50,15,{f:POP,o:3.5});
+  const c=(X(zone[0])+X(zone[1]))/2;T('▲',c,y+h+9,13,{o:3});if(fuW>0&&Math.sin(t*30)>-.4)T(fuD>0?'▶▶':'◀◀',c+fuD*(X(zone[1])-X(zone[0]))*.5+fuD*26,y+h/2,17,{c:'#ffd75e',o:3});T(E<zone[0]?'もっとゆらす':E>zone[1]?'やりすぎ!':'いい感じ!',200,y+h+29,21,{o:4});T(E<zone[0]?'Shake more':E>zone[1]?'Too much!':'Just right',200,y+h+50,15,{f:POP,o:3.5});
   B(20,H-34,314,18,'#fff',9,0);B(23,H-31,308,12,'#2b2320',6,0);if(G>.02)B(23,H-31,308*clamp(G),12,Ht>.5?'#ff7a2a':'#f3c443',6,0);T('ゲップ Burp '+Math.round(G*100)+'%',177,H-48,15,{f:POP,o:3.5})}
 function render(){
   R.clear();R.render(scene,cam);
