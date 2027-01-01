@@ -8,9 +8,11 @@ Plain files with no build step, served by GitHub Pages at https://wogandavid.git
 2. Open `items.js`, copy one `{ ... }` block, paste it in the list and change the words.
 3. Commit. The site updates in a few minutes.
 
-Only `title`, `summary` and `link` are required. The first item gets the big spot at the top, and the rest appear as cards.
+Only `title`, `summary` and `link` are required. Every item gets the same kind of card, in the order of the list. Pictures look best at 4:3.
 
 If you change the site name, change it in `items.js` and in the title lines of `index.html`.
+
+`img/preview.png` is the picture people see when the site is shared. It shows the cards, so replace it now and then as the list grows.
 
 ## Move to your own domain
 

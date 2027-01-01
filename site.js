@@ -5,54 +5,35 @@
     n.append(...kids.filter(Boolean));
     return n;
   };
-  const picture = (item, cls) => {
-    if (!item.image) return null;
-    const img = el('img', { src: item.image, alt: item.alt || '', className: cls });
-    if (item.focus) img.style.objectPosition = item.focus;
-    return img;
-  };
-  const label = item => {
-    const words = [item.kind, item.year].filter(Boolean).join(', ');
-    return words && el('p', { className: 'kind', textContent: words });
-  };
-  const notes = item => (item.details || []).map(d =>
-    el('section', {}, el('h3', { textContent: d.title }), el('p', { textContent: d.text })));
 
-  const feature = item => {
-    const words = el('div', { className: 'words' },
-      label(item),
-      el('h2', { textContent: item.title }),
-      el('p', { className: 'summary', textContent: item.summary }),
-      el('a', { className: 'go', href: item.link, textContent: item.action || 'Open' }),
-      item.hint && el('p', { className: 'hint', textContent: item.hint }));
-    const top = el('article', { className: 'feature' }, words, picture(item, 'shot'));
-    if (item.color) top.style.setProperty('--field', item.color);
-    const out = [top];
-    if (item.extras?.length) out.push(el('section', { className: 'extras' },
-      el('h3', { textContent: item.extrasTitle || 'More pictures' }),
-      el('ul', {}, ...item.extras.map(x => el('li', {}, el('img', { src: x.image, alt: '' }), x.name)))));
-    if (item.details?.length) out.push(el('div', { className: 'notes' }, ...notes(item)));
-    return out;
+  const art = item => {
+    const box = el('a', { className: 'art', href: item.link, tabIndex: -1 });
+    if (item.image) {
+      const img = el('img', { src: item.image, alt: item.alt || '' });
+      if (item.focus) img.style.objectPosition = item.focus;
+      box.append(img);
+    } else box.append(el('span', { textContent: item.title }));
+    return box;
   };
 
-  const card = item => {
-    const c = el('li', {},
-      picture(item, 'thumb') || el('div', { className: 'thumb' }),
-      label(item),
-      el('h3', { textContent: item.title }),
+  const card = item => el('li', {},
+    art(item),
+    el('div', { className: 'words' },
+      el('p', { className: 'kind', textContent: [item.kind, item.year].filter(Boolean).join(', ') }),
+      el('h2', {}, el('a', { href: item.link, textContent: item.title })),
       el('p', { textContent: item.summary }),
-      item.details?.length && el('details', {}, el('summary', { textContent: 'More about this' }), ...notes(item)),
-      el('a', { className: 'go', href: item.link, textContent: item.action || 'Open' }));
-    if (item.color) c.style.setProperty('--field', item.color);
-    return c;
-  };
+      item.tags?.length && el('ul', { className: 'tags' }, ...item.tags.map(t => el('li', { textContent: t }))),
+      item.details?.length && el('details', {}, el('summary', { textContent: 'More about this' }),
+        ...item.details.map(d => el('section', {}, el('h3', { textContent: d.title }), el('p', { textContent: d.text })))),
+      el('a', { className: 'go', href: item.link, textContent: item.action || 'Open' })));
 
-  const [first, ...rest] = ITEMS;
   document.title = SITE.name;
   document.getElementById('site').replaceChildren(...[
-    el('header', {}, el('h1', { textContent: SITE.name }, SITE.by && el('span', { textContent: 'by ' + SITE.by })), el('p', { textContent: SITE.intro })),
-    ...(first ? feature(first) : []),
-    rest.length && el('section', { className: 'more' }, el('h2', { textContent: 'More projects' }), el('ul', {}, ...rest.map(card))),
-    SITE.note && el('footer', { textContent: SITE.note })
+    el('header', {},
+      el('img', { src: 'img/icon.svg', alt: '' }),
+      el('h1', { textContent: SITE.name }),
+      el('p', { textContent: SITE.intro })),
+    el('ul', { className: 'cards' }, ...ITEMS.map(card)),
+    (SITE.by || SITE.note) && el('footer', {}, SITE.by && el('p', { textContent: 'Made by ' + SITE.by }), SITE.note && el('p', { textContent: SITE.note }))
   ].filter(Boolean));
 }
