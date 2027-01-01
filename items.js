@@ -40,5 +40,20 @@ const ITEMS = [
     details: [
       { title: "Good to know", text: "You need the physical game to play. This is an unofficial, fan-made aid. Your progress is saved in your own browser." }
     ]
+  },
+  {
+    title: "Super Baby Shake",
+    kind: "3D game",
+    year: "2027",
+    summary: "An annoying mochi baby needs burping. Shake your phone just enough, not too much, then stop dead. The burp takes care of the building.",
+    link: "/super-baby-shake/",
+    action: "Play the game",
+    tags: ["Made for phones", "Uses the motion sensor"],
+    image: "img/super-baby-shake.jpg",
+    alt: "Two hands hold up a laughing cartoon baby in a temple while two monks and a golden Buddha throw up their hands in shock",
+    details: [
+      { title: "What you can do", text: "Ruin a living room at 3 AM, a silent commuter train, a board meeting, a wedding and a 1,200-year-old temple. Bystanders react badly, and the damage is added up in yen. Never shake a real baby. This one is made of mochi." },
+      { title: "How it was made", text: "It runs on Three.js, a tool for 3D in the browser. The people were made with MakeHuman, and the props and textures come from Poly Haven. The over-the-top style is a nod to Japanese arcade games about flipping tables." }
+    ]
   }
 ];
