@@ -33,11 +33,11 @@ function focus(cx,cy,inner,n,c,a=1){let s=lineSeed*9301+49297;const r=()=>(s=(s*
   for(let i=0;i<n;i++){const t=r()*6.283,w=.006+r()*.02,d=inner*(.9+r()*.6),Q=780;g.moveTo(cx+Math.cos(t)*d,cy+Math.sin(t)*d);g.lineTo(cx+Math.cos(t-w)*Q,cy+Math.sin(t-w)*Q);g.lineTo(cx+Math.cos(t+w)*Q,cy+Math.sin(t+w)*Q)}g.fill();g.globalAlpha=1}
 // ---------- stages ----------
 const stages=[
- {jp:'深夜3時',en:'3 AM, living room',say:'You have work at seven.',hw:.155,drift:.015,fuss:4.6,jump:.7,kick:.5,rush:.15,need:5.5,bang:'家、崩壊。',bangEn:'There goes the house.'},
- {jp:'満員電車',en:'The silent commuter train',say:'Nobody has spoken since 1987.',hw:.14,drift:.025,fuss:4,jump:.85,kick:.7,rush:.2,need:6,bang:'運転見合わせ。',bangEn:'Service is suspended.'},
- {jp:'重要会議',en:'Very important meeting',say:'Sales are down. So is your patience.',hw:.128,drift:.035,fuss:3.5,jump:1,kick:.9,rush:.25,need:6,bang:'会議、終了。',bangEn:'Meeting adjourned.'},
- {jp:'結婚式',en:'Your ex’s wedding',say:'Speak now, or shake forever.',hw:.118,drift:.045,fuss:3.1,jump:1.1,kick:1.1,rush:.3,need:6.5,bang:'式、中止。',bangEn:'The wedding is off.'},
- {jp:'大仏殿',en:'Temple of the Great Buddha',say:'1,200 years of silence. Until you.',hw:.108,drift:.055,fuss:2.7,jump:1.2,kick:1.3,rush:.35,need:7,bang:'国宝、消滅。',bangEn:'National treasure, gone.'},
+ {jp:'深夜3時',en:'3 AM, living room',say:'The in-laws are staying. So is their baby.',hw:.155,drift:.015,fuss:4.6,jump:.7,kick:.5,rush:.15,need:5.5,bang:'家、崩壊。',bangEn:'There goes the house.'},
+ {jp:'満員電車',en:'The silent commuter train',say:'Nobody has spoken since 1987. Except this baby.',hw:.14,drift:.025,fuss:4,jump:.85,kick:.7,rush:.2,need:6,bang:'運転見合わせ。',bangEn:'Service is suspended.'},
+ {jp:'重要会議',en:'Very important meeting',say:'The President brought his son. Nobody dares complain.',hw:.128,drift:.035,fuss:3.5,jump:1,kick:.9,rush:.25,need:6,bang:'会議、終了。',bangEn:'Meeting adjourned.'},
+ {jp:'結婚式',en:'Your ex’s wedding',say:'Your ex has a baby now. It hates you.',hw:.118,drift:.045,fuss:3.1,jump:1.1,kick:1.1,rush:.3,need:6.5,bang:'式、中止。',bangEn:'The wedding is off.'},
+ {jp:'大仏殿',en:'Temple of the Great Buddha',say:'1,200 years of silence. Then a tourist’s baby.',hw:.108,drift:.055,fuss:2.7,jump:1.2,kick:1.3,rush:.35,need:7,bang:'国宝、消滅。',bangEn:'National treasure, gone.'},
 ];
 const LAUGH=['ユサユサ','ブルンッ','キャッキャ','タプンッ'],HARD=['ガクガク','ブンブンッ','グワングワン','ギュンッ'];
 
@@ -134,20 +134,21 @@ function resetWorld(){for(const s of w.shell){s.o.position.copy(s.p);s.o.quatern
 function light(out){const k=out?17:4.2,c=sun.shadow.camera;if(c.right!=k){c.left=c.bottom=-k;c.right=c.top=k;c.near=.5;c.far=out?70:14;c.updateProjectionMatrix()}const[a,b,d]=sun.userData;const s=out?6:1.15;sun.position.set(a*s,b*s,d*s-1);sun.target.position.set(0,0,-1.2);
   for(const s2 of w.shell)if(s2.kind!='wall'&&s2.o.children){const cs=out;s2.o.traverse(m=>{if(m.isMesh)m.castShadow=cs})}else s2.o.traverse(m=>{if(m.isMesh)m.castShadow=out})}
 // two-bone reach so the player's hands stay glued to the baby
-const qa=new T3.Quaternion();
+const qa=new T3.Quaternion(),hand=new T3.Object3D();
 function hold(dt){const p=me,P={...POSE.stand,fing:{e:[.1,0,-.95]},fin2:{e:[0,0,-1.1]},thum:{e:[.2,-.5,.3]}};P.fing=undefined;P.fin2=undefined;
   for(const s of'LR'){const k=s=='L'?1:-1,J=n=>p.J[p.c.bones.indexOf(n+s)],S=J('arm').clone(),a=J('fore').distanceTo(S),b=J('hand').distanceTo(J('fore'));S.y+=p.y;
-    const t=V(-k*.108,-.17,.07).applyQuaternion(babyG.quaternion).add(babyG.position);p.root.worldToLocal(t);const d=t.clone().sub(S),L=Math.min(d.length(),a+b-.004),u=d.normalize(),c=clamp((a*a+L*L-b*b)/(2*a*L),-1,1),pole=V(k*.75,-.9,-.1);pole.addScaledVector(u,-pole.dot(u)).normalize();
+    const t=V(-k*.108,-.17,.07).applyQuaternion(hand.quaternion).add(hand.position);p.root.worldToLocal(t);const d=t.clone().sub(S),L=Math.min(d.length(),a+b-.004),u=d.normalize(),c=clamp((a*a+L*L-b*b)/(2*a*L),-1,1),pole=V(k*.75,-.9,-.1);pole.addScaledVector(u,-pole.dot(u)).normalize();
     const e=u.clone().multiplyScalar(c).addScaledVector(pole,Math.sqrt(1-c*c)),h=u.clone().multiplyScalar(L).addScaledVector(e,-a);P['arm'+s]=e.toArray();P['fore'+s]=h.toArray();P['hand'+s]=[-k*.3,.45,1];P['fing'+s]={e:[0,k*.75,0]};P['fin2'+s]={e:[0,k*1.0,0]}}
   P.head={e:[.12,0,0]};p.pose(P);p.step(dt,60)}
 
 // ---------- game state ----------
-let st='title',si=0,tS=0,t=0,last=0,G=0,Ht=0,left=0,shock=0,shV=0,total=0,mult=null,pops=[],cut=null,shk=0,flash=0,dmg=0,sfxT=0,cutN=0,stillT=0,stopB=0,zone=[.3,.7],gigT=0,done=false,rk=null,order=[],shot=0,slow=1,busyLoad=false;
+let st='title',si=0,tS=0,t=0,last=0,G=0,Ht=0,left=0,shock=0,shV=0,total=0,mult=null,pops=[],cut=null,shk=0,flash=0,dmg=0,sfxT=0,cutN=0,stillT=0,stopB=0,zone=[.3,.7],gigT=0,done=false,rk=null,order=[],shot=0,slow=1,busyLoad=false,grabT=-1,snap=false,again=-1;
+const CUT2=[0,0,1,0,2],BACK=['かえして!!','GIVE HIM BACK!'],par=()=>w.people.find(e=>e.par);
 const best=()=>+store.get('best','0'),TIME=24;
 function go(s){st=s;tS=0;done=false;if(s!='result')shot=0}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id==id);$('mute').style.display=id?'none':'block'}
 async function startStage(i){if(busyLoad)return;busyLoad=true;const ld=setTimeout(()=>$('load').style.display='flex',150);let x;try{x=await getStage(i)}finally{clearTimeout(ld);$('load').style.display='none';busyLoad=false}
-  si=i;if(w!=x)setWorld(x);else resetWorld();G=Ht=shock=shV=dmg=0;cutN=0;pops=[];cut=null;rk=null;left=TIME;mult=null;drag=null;newZone();babyG.visible=true;flame.visible=false;me.root.visible=true;show(null);go('intro');A.music=false;A.gaan();getStage((i+1)%5).catch(()=>{})}
+  si=i;if(w!=x)setWorld(x);else resetWorld();G=Ht=shock=shV=dmg=0;cutN=0;pops=[];cut=null;rk=null;left=TIME;mult=null;drag=null;newZone();babyG.visible=true;flame.visible=false;me.root.visible=true;show(null);go('intro');grabT=-1;snap=false;if(again==i)tS=1.9;again=-1;A.music=false;A.gaan();getStage((i+1)%5).catch(()=>{})}
 function skip(){if(st=='burp'&&tS>6.5)finish();else if((st=='over'||st=='cry')&&tS>3)finish()}
 const pop=(s,x,y,z,o={})=>pops.push({s,x,y,z,t:0,l:.7,r:rnd(-.25,.25),c:'#fff',...o});
 const boom=n=>{shk=Math.max(shk,calm?n*.2:n)};
@@ -170,6 +171,7 @@ function physics(dt){
       const sgn=s.dir;qd.setFromAxisAngle(s.ax=='x'?V(1,0,0):V(0,0,1),s.ax=='x'?sgn*s.a:-sgn*s.a);s.o.quaternion.copy(s.q).premultiply(qd);if(w.tower&&s.a>1){s.fall=(s.fall||0)+dt*9;s.o.position.y-=s.fall*dt;if(s.ax=='x')s.o.position.z+=sgn*dt*2;else s.o.position.x+=sgn*dt*2;if(s.a>=1.57)s.a=1.56}else s.o.position.y=s.p.y-s.a/1.57*.42}
     else{s.v.y-=9.8*dt;s.o.position.addScaledVector(s.v,dt);spin(s.o,s.w,dt);const gy=ground(s.o.position.x,s.o.position.z)+.25;if(s.o.position.y<gy){s.o.position.y=gy;if(s.v.y<-2){boom(9);A.crash(.5);for(let i=0;i<4;i++)puff(s.o.position.x+rnd(-1,1),gy,s.o.position.z+rnd(-1,1),.9)}s.v.multiplyScalar(0);s.w.multiplyScalar(.0);s.flat=new T3.Quaternion().setFromEuler(eu.set(s.o.up.clone().applyQuaternion(s.o.quaternion).y<0?Math.PI:0,0,0))}if(s.flat)s.o.quaternion.slerp(s.flat,1-Math.exp(-dt*7))}}}
 
+const annoy=()=>clamp((tS-.6)/2.6);
 function onFuss(){pop('ジタバタ!',200,H*.51,46,{c:'#ffd75e',l:.8,r:0});pop('Squirm!',200,H*.51+36,20,{c:'#ffd75e',l:.8,r:0});A.taiko(.5)}
 function onKick(){bb.vx+=rnd(-1,1)>0?900:-900;bb.vy-=500;boom(7);navigator.vibrate?.(60)}
 function update(dt0){
@@ -178,7 +180,10 @@ function update(dt0){
   let want=st=='play'?clamp(E*1.25-.06):st=='stop'?1:st=='over'||st=='cry'||st=='burp'?1:.02;
   shV+=((want-shock)*120-shV*13)*dt;shock=clamp(shock+shV*dt,0,1.2);
   let cry=0;
-  if(st=='intro'){cry=clamp(tS)*.8;if(tS>2.9){go('play');A.music=true;A.taiko(1);pop('ゆらせ!!',200,H*.34,76,{c:'#fff',l:1})}}
+  if(st=='intro'){const an=annoy();cry=grabT<0?.35+an*.65:.3;
+    if(!snap&&an>=1){snap=true;pop('ブチッ!!',200,H*.3,84,{c:'#ff6a55',l:.8});flash=.5;boom(18);A.taiko(1);navigator.vibrate?.(80)}
+    if(grabT<0&&tS>.9&&(E>.24||tS>7)){grabT=tS;snap=true;pops=[];pop('よこせ!!',200,H*.24,88,{l:.75});pop('GIVE ME THAT!',200,H*.24+56,24,{l:.75,r:0});A.noise(.3,500,{v:.6,to:4200});A.taiko(1);boom(14)}
+    if(grabT>=0&&tS-grabT>.8){go('play');A.music=true;A.taiko(1);pop('ゆらせ!!',200,H*.34,76,{c:'#fff',l:1})}}
   if(st=='play'){
     left-=dt;moveZone(dt);A.fast=left<8;
     const inz=E>=zone[0]&&E<=zone[1];
@@ -186,7 +191,7 @@ function update(dt0){
     if(E>zone[1])Ht+=dt*(.18+(E-zone[1])*1.5);else Ht=Math.max(0,Ht-dt*.2);
     sfxT-=dt*(1+E*3);if(E>.2&&sfxT<0){sfxT=.9;pop(pick(E>zone[1]?HARD:LAUGH),pick([rnd(40,110),rnd(290,360)]),H*rnd(.5,.66),24+E*26,{c:E>zone[1]?'#ff6a55':'#fff'})}
     gigT-=dt;if(inz&&gigT<0){gigT=.9;A.giggle()}
-    if(G>(cutN+1)/3&&cutN<2){cut={e:w.people[[2,si%2][cutN]],t:0,d:cutN%2?-1:1};cutN++;A.gaan();boom(9)}
+    if(G>(cutN+1)/3&&cutN<2){cut={e:cutN?w.people[CUT2[si]]:par(),t:0,d:cutN%2?-1:1};cutN++;A.gaan();boom(9)}
     if(Ht>=1)fail('over');else if(G>=1){G=1;go('stop');stillT=0;A.music=false;A.level(0,0);A.taiko(1);A.pon(900,.02);boom(14);flash=.6;cut=null}
     else if(left<=0)fail('cry')}
   if(st=='stop'){if(E<.17){stillT+=dt;if(stillT>.65){stopB=clamp(1-(tS-.65-.45)/1.8);go('burp');A.pon(500)}}else stillT=0;if(tS>3)fail('over')}
@@ -204,17 +209,17 @@ function update(dt0){
   for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<p.l);if(cut&&(cut.t+=dt)>1.25)cut=null}
 function fail(k){go(k);A.music=false;A.taiko(1);cut=null;G=Math.min(G,.99)}
 
-const RANK=[[0,'見習い','Trainee babysitter'],[2.8e9,'騒音の達人','Certified public nuisance'],[4.6e9,'ゲップ王','King of Burps'],[5.8e9,'伝説の子守り','Legendary babysitter']];
+const RANK=[[0,'見習い','Concerned bystander'],[2.8e9,'騒音の達人','Certified public nuisance'],[4.6e9,'ゲップ王','King of Burps'],[5.8e9,'伝説の子守り','Legendary uninvited babysitter']];
 function finish(){const ok=st=='burp';if(st=='result')return;const k=st;go('result');A.level(0,0);
   const L=$('rl');L.replaceChildren();const li=(a,b)=>{const e=document.createElement('li');for(const q of[a,b]){const x=document.createElement('span');x.textContent=q;e.append(x)}L.append(e)};
   if(ok){const sum=[...w.items,...w.people].reduce((a,e)=>a+e.val,0),m=1+mult.t+mult.s*2+mult.c,sc=sum*m;total+=sc;
     const gr=m>3.9?['神!','Divine']:m>3.1?['お見事!','Magnificent']:m>2.2?['いい感じ!','Nicely shaken']:['ギリギリ!','Barely'];
-    $('rj').textContent=gr[0];$('re').textContent=gr[1];$('rt').textContent='The baby feels much better. Nothing else does.';
+    $('rj').textContent=gr[0];$('re').textContent=gr[1];$('rt').textContent=pick(['You hand him back. He feels much better. Nothing else does.','“Here. All done.” The parents have no words.','He has stopped crying. Now everyone else has started.']);
     li('Damage to the room',yen(sum));li('Speed',`+${mult.t.toFixed(2)}`);li('Sudden stop',`+${(mult.s*2).toFixed(2)}`);li('Restraint',`+${mult.c.toFixed(2)}`);$('rs').textContent=yen(sc);A.taiko(1);[523,659,784,1047].forEach((f,i)=>A.tone(f,.4,{t:i*.1,v:.2}));
     nextFn=si<4?()=>startStage(si+1):ending;btn(si<4?'次へ!':'結果!',si<4?'Next: '+stages[si+1].en:'See your final rank')}
   else{A.gaan();const o=k=='over';$('rj').textContent=o?'やりすぎ!!':'足りない!!';$('re').textContent=o?'Too much shaking':'Not enough shaking';
-    $('rt').textContent=o?pick(['The baby has left the atmosphere. It is having a great time.','The baby is now a satellite. It waves every 90 minutes.','The baby has reached the Moon and is annoying it instead.']):pick(['The crying was heard in Osaka. You are in Tokyo.','The baby wins. The baby always wins.','Windows broke. So did you.']);
-    li('Burp power',Math.round(G*100)+'%');li('Hint',o?'Ease off early, it overshoots':'Chase the green when it jumps');$('rs').textContent='';nextFn=()=>startStage(si);btn('もう一回!','Try again')}
+    $('rt').textContent=o?pick(['Their baby has left the atmosphere. The parents would like a word.','Their baby is now a satellite. He waves every 90 minutes.','Their baby has reached the Moon and is annoying it instead.']):pick(['The crying was heard in Osaka. You are in Tokyo.','“You’re just not good with kids,” says the parent.','Windows broke. So did you.']);
+    li('Burp power',Math.round(G*100)+'%');li('Hint',o?'Ease off early, it overshoots':'Chase the green when it jumps');$('rs').textContent='';nextFn=()=>{again=si;startStage(si)};btn('もう一回!','Try again')}
   show('result')}
 let nextFn=()=>{};function btn(a,b){const n=$('next');n.textContent=a;const s=document.createElement('small');s.textContent=b;n.append(s)}
 $('next').onclick=()=>{A.init();nextFn()};
@@ -222,6 +227,7 @@ function ending(){const r=RANK.filter(x=>total>=x[0]).pop(),nb=total>best();if(n
   $('rl').replaceChildren();const e=document.createElement('li');e.textContent=nb?'New record!':'Best: '+yen(best());$('rl').append(e);$('rs').textContent=yen(total);nextFn=async()=>{total=0;setWorld(await getStage(0));babyG.visible=true;flame.visible=false;st='title';show('title')};btn('タイトルへ','Back to title');A.gaan()}
 
 // ---------- staging the 3D scene ----------
+const FZ=-.16,CRADLE={arm:[.3,-.8,.45],fore:[-.34,.12,.9],hand:[-.55,.1,.8]}; // where the parent stands before you grab the baby
 const look=V(0,0,0),cp=V(0,0,0),tv=V(0,0,0);let fov=62;
 function pose3(dt){
   const inz=E>=zone[0]&&E<=zone[1],q=tS-1.35;
@@ -233,14 +239,18 @@ function pose3(dt){
   if(mood=='puff'){const z=1.06+Math.sin(t*50)*.008;baby.g.scale.multiplyScalar(z)}
   if(rk){babyG.position.y+=rk.y;babyG.rotation.set(0,rk.y*.5,0);flame.children.forEach((m,i)=>{m.position.set(rnd(-.02,.02),-.33-i*.11,rnd(-.02,.02));m.scale.setScalar((1.25-Math.abs(i-3)*.09)*rnd(.85,1.15))})}
   baby.set(mood,t,dt,{heat,lx:clamp((bb.lx-bb.x)*.012,-.5,.5),ly:clamp((bb.y-bb.ly)*.012,-.5,.5)});
-  if(rk){const y=babyG.position.y,z=babyG.position.z,r=babyG.rotation.y;babyG.position.set(0,BY,PZ-.02);babyG.rotation.y=0;hold(dt);babyG.position.set(0,y,z);babyG.rotation.y=r}else hold(dt);
+  const P0=par(),gt=st=='intro'?(grabT<0?-1:tS-grabT):9,got=ease(clamp((gt-.14)/.34)),off=ease(clamp((gt-.16)/.5));
+  if(st=='intro'){const b=Math.sin(t*5)*.018;P0.o.position.set(lerp(0,P0.p0.x,off),P0.p0.y*off+Math.sin(off*3.14)*.35,lerp(FZ,P0.p0.z,off));P0.o.quaternion.identity().slerp(P0.q0,off);
+    tv.set(Math.sin(t*2.5)*.02,1.17*P0.k+b,FZ+.33*P0.k);hand.position.copy(babyG.position);babyG.position.lerpVectors(tv,hand.position,got);babyG.position.y+=Math.sin(got*3.14)*.14;if(got<1)babyG.rotation.set(-.08,0,Math.sin(t*9)*.09*(1-got)+Math.sin(got*3.14)*.5)}
+  if(rk){hand.position.set(0,BY,PZ-.02);hand.rotation.set(0,0,0)}else{hand.position.copy(babyG.position);hand.quaternion.copy(babyG.quaternion);if(gt<.14){tv.set(0,.7,CZ-.15);hand.position.lerpVectors(tv,babyG.position,gt<0?0:gt/.14)}}
+  hold(dt);
   // bystanders: deadpan until you start shaking
   const play=st=='play'||st=='stop';
-  for(const e of w.people){const live=!e.v;const k=cut?.e==e?1.1:live?clamp((shock-.18-e.delay)*1.5):1;e.sh+=(k-e.sh)*(1-Math.exp(-dt*(k>e.sh?16:6)));const sh=e.lie?Math.max(0,e.sh*.35):e.sh;e.p.shock(sh);
-    tv.copy(e.o.position);tv.y+=(e.p.J[4].y+.1+e.p.y)*e.k;const dx=babyG.position.x-tv.x,dz=babyG.position.z-tv.z,dy=babyG.position.y-tv.y,ya=Math.atan2(dx,dz)-e.yaw;
+  for(const e of w.people){const live=!e.v,mine=e.par&&st=='intro'&&got<=0;const k=cut?.e==e?1.1:e.par&&live&&st!='title'?(mine?0:.95):live?clamp((shock-.18-e.delay)*1.5):1;e.sh+=(k-e.sh)*(1-Math.exp(-dt*(k>e.sh?16:6)));const sh=e.lie?Math.max(0,e.sh*.35):e.sh;e.p.shock(sh);
+    tv.copy(e.o.position);tv.y+=(e.p.J[4].y+.1+e.p.y)*e.k;const dx=babyG.position.x-tv.x,dz=babyG.position.z-tv.z,dy=babyG.position.y-tv.y,ya=Math.atan2(dx,dz)-(mine?0:e.yaw);
     if(live){const mode=st=='title'?'base':e.sh>.45?'wild':(st=='intro'&&tS>1.1)||(st=='play'&&E<zone[0]*.6&&left<TIME-1.5)?'ears':'base';if(mode!=e.mode||e.mode==null){e.mode=mode}
-      const P=mix({...POSE[e.base]},mode=='base'?{}:mode=='ears'&&e.k<2?POSE.ears:mode=='wild'?POSE[e.wild]:{});P.head={e:[clamp(-dy*.35,-.2,.35)+(mode=='wild'?-.16+Math.sin(t*31+e.delay*50)*.03:0),clamp(ya,-.6,.6),0]};P.spine={e:[(P.spine?.e[0]||0),clamp(ya,-.35,.35)*.6,0]};e.p.pose(P);e.p.step(dt,mode=='wild'?15:7);
-      const j=mode=='wild'&&play?Math.abs(Math.sin(t*17+e.delay*40))*.035*shock:0;e.o.position.y=e.p0.y+j*e.k}
+      const P=mix({...POSE[e.base]},mode=='base'||mode=='ears'&&e.par?{}:mode=='ears'&&e.k<2?POSE.ears:mode=='wild'?POSE[e.wild]:{});P.head={e:[clamp(-dy*.35,-.2,.35)+(mode=='wild'?-.16+Math.sin(t*31+e.delay*50)*.03:0),clamp(ya,-.6,.6),0]};P.spine={e:[(P.spine?.e[0]||0),clamp(ya,-.35,.35)*.6,0]};if(mine){for(const k of['y','thigh','shin','foot'])delete P[k];Object.assign(P,POSE.stand,CRADLE);P.head={e:[.05,Math.sin(t*1.3)*.12,Math.sin(t*2.5)*.07]};P.spine={e:[-.04,Math.sin(t*2.5)*.06,0]}}e.p.pose(P);e.p.step(dt,mode=='wild'?15:7);
+      const j=mode=='wild'&&play?Math.abs(Math.sin(t*17+e.delay*40))*.035*shock:0;if(!(e.par&&st=='intro'))e.o.position.y=e.p0.y+j*e.k}
     e.p.look(clamp(ya*.3,-.35,.35)+(e.sh>.6?Math.sin(t*37+e.delay*30)*.05:0),clamp(dy*.25,-.25,.25));
     if(e.p.c.name=='boss'&&e.p.hair){e.wig+=((e.sh>.5?1:0)-e.wig)*(1-Math.exp(-dt*12));e.p.hair.position.y=e.wig*(.13+Math.abs(Math.sin(t*11))*.05);e.p.hair.rotation.z=e.wig*Math.sin(t*13)*.35}}
   if(play)for(const e of w.items){e.o.position.y=e.p0.y+Math.random()*E*.022;e.o.rotation.z=(Math.random()-.5)*E*.06}
@@ -280,13 +290,15 @@ function render(){
       const pr=1,y0=(H-(y+(H*.27-h)/2)-h)*K;R.setScissorTest(true);R.setScissor(0,y0,W*K,h*K);R.setViewport(0,y0,W*K,h*K);baby.g.visible=me.root.visible=false;R.clear();R.render(scene,cam2);baby.g.visible=me.root.visible=true;R.setScissorTest(false);R.setViewport(0,0,W*K,H*K);
       const yy=y+(H*.27-h)/2;g.save();g.beginPath();g.rect(0,yy,W,h);g.clip();focus(200,yy+h/2,110,46,'#ffffff',.75);g.restore();g.fillStyle='#fff';g.fillRect(0,yy-4,W,5);g.fillRect(0,yy+h-1,W,5);T(e.s[0],200,yy+h-28,36*clamp(a+.1),{max:370});T(e.s[1],200,yy+h-7,17,{f:POP,o:4})}}
   if(st=='play'||st=='stop')focus(200,H*.55,250-E*50,Math.round(12+E*50),'#ffffff',clamp(E*.55-.12,0,.5));
-  const bub=(i,wd)=>{const e=w.people[i];const[x,y]=proj(e.o.position,(e.p.J[4].y+.34+e.p.y)*e.k);const b=wd?e.s:e.l;bubble(b[0],b[1],x,clamp(y-18,150,H*.5),wd)};
-  if(st=='intro'&&tS>1.1)bub(Math.min(2,Math.floor((tS-1.1)/.6)),false);
-  if(st=='play'&&!cut){const i=Math.floor(t/1.3)%3;if(shock>.55)bub(i,true);else if(shock<.22)bub(i,false)}
+  const bub=(i,wd,say)=>{const e=w.people[i];const[x,y]=proj(e.o.position,(e.p.J[4].y+.34+e.p.y)*e.k);const b=say||(wd?e.s:e.l);bubble(b[0],b[1],x,clamp(y-18,st=='intro'?172:150,H*.5),wd)};
+  if(st=='intro'&&tS>1.1&&grabT<0){const pi=w.people.indexOf(par()),o=[0,1,2].filter(i=>i!=pi);bub([o[0],pi,o[1],pi][Math.min(3,Math.floor((tS-1.1)/.75))],false)}
+  if(st=='play'&&!cut){const i=Math.floor(t/1.3)%w.people.length,e=w.people[i];if(shock>.55)bub(i,true);else if(e.par&&shock<.4)bub(i,true,BACK);else if(shock<.22)bub(i,false)}
   for(const p of pops){const q=Math.min(1,p.t*9),f=1+(1-q)*1.3;g.globalAlpha=clamp((p.l-p.t)*5);const hw=Math.min(188,p.s.length*p.z*.54+p.z*.2);T(p.s,clamp(p.x,hw,W-hw),p.y-p.t*18,p.z*f,{r:p.r,c:p.c,max:380});g.globalAlpha=1}
   if(st=='play'||st=='stop'){gauge();T(s.jp,20,26,20,{a:'left',o:4});T(Math.ceil(Math.max(0,left))+'',380,27,28,{a:'right',c:left<8?'#ff8a7a':'#fff',o:5});
     if(Ht>.25&&st=='play'){g.globalAlpha=clamp(Ht)*.4;g.fillStyle=RED;g.fillRect(0,0,W,H);g.globalAlpha=1}}
-  if(st=='intro'){const a=clamp(tS*5);g.globalAlpha=a*clamp((2.9-tS)*5);T(s.jp,200,H*.11,56);T(s.en,200,H*.11+44,19,{f:POP,o:4});T(s.say,176,H-32,16,{f:POP,o:4,max:320});if(tS>.3)for(let i=0;i<2;i++)T('オギャー',[72,330][i],[H*.6,H*.66][i],32+Math.sin(t*9+i*2)*5,{r:[-.3,.3][i]});g.globalAlpha=1}
+  if(st=='intro'){const a=clamp(tS*5);g.globalAlpha=a*(grabT<0?1:clamp(1-(tS-grabT)*8));const an=annoy();if(!snap){T(s.jp,200,H*.11,56);T(s.en,200,H*.11+44,19,{f:POP,o:4});T(s.say,200,H-90,16,{f:POP,o:4,max:380})}else if(tS>4){const f=1+Math.abs(Math.sin(t*9))*.1;T('うばえ!!',200,H*.16,74*f);T('Shake once to grab him!',200,H*.16+54,22,{f:POP,o:5})}
+    if(grabT<0){B(20,H-34,314,18,'#fff',9,0);B(23,H-31,308,12,'#2b2320',6,0);if(an>.02)B(23,H-31,308*an,12,an>.7?'#ff4a2a':'#ff9a3a',6,0);T('イライラ Annoyance '+Math.round(an*100)+'%',177,H-48,15,{f:POP,o:3.5});if(an>.5)focus(200,H*.5,330-an*120,Math.round(an*26),'#ff6a55',(an-.5)*.6)}
+    if(tS>.3)for(let i=0;i<2;i++)T('オギャー',[72,330][i],[H*.42,H*.5][i],32+Math.sin(t*9+i*2)*5,{r:[-.3,.3][i]});g.globalAlpha=1}
   if(st=='stop'){const f=1+Math.max(0,.18-tS)*9;T('止めろ!!',200,H*.3,88*f,{max:390*f});T('STOP! Hold still!',200,H*.3+62,26,{f:POP,o:5})}
   if(st=='burp'){if(!done){if(tS>.3)T('……',200,H*.25,56);if(tS>1)T('げ',300,H*.46,40,{r:.2})}
     else{const f=1+Math.max(0,.2-q)*8;if(q<2.3)T('ゲェェップ!!!',200,H*.2+rnd(-3,3),80*f+q*5,{max:392*f,r:-.06});

@@ -1,6 +1,6 @@
 # Super Baby Shake (超!赤ちゃんゆらし)
 
-A phone game. Shake just hard enough to fill the burp, stop dead, and let the burp flatten the building. Played at https://wogandavid.github.io/super-baby-shake/.
+A phone game. Somebody else’s baby won’t stop crying, so you snatch it. Shake just hard enough to fill the burp, stop dead, and let the burp flatten the building. Played at https://wogandavid.github.io/super-baby-shake/.
 
 Plain files with no build step.
 
