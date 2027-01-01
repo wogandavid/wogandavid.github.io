@@ -35,5 +35,19 @@ const ITEMS = [
       { title: "What you can do", text: "Snorkel over the reef, sail on a yellow catamaran, paddle an outrigger canoe and ride a wave in. Trade what you find at the beach shop, or stop for garlic shrimp. There is no rush and no set order." },
       { title: "How it was made", text: "It runs on Three.js, a tool for 3D in the browser. The coastline and buildings come from OpenStreetMap, and the shape of the land from public elevation data, drawn in a painted, cartoon style." }
     ]
+  },
+  {
+    title: "Fleet Dice companion",
+    kind: "Board game aid",
+    year: "2026",
+    summary: "A helper for your phone while you play Fleet: The Dice Game at the table. It walks through each round, keeps your score sheet, explains every die and building, and adds up the final scores.",
+    link: "/fleet-dice/",
+    action: "Open the companion",
+    image: "img/fleet-dice.png",
+    alt: "The companion on round 4, with a small red fishing boat sailing past a row of numbered buoys",
+    color: "#a9d5df",
+    details: [
+      { title: "Good to know", text: "You need the physical game to play. This is an unofficial, fan-made aid. Your progress is saved in your own browser." }
+    ]
   }
 ];
