@@ -16,7 +16,7 @@ const ITEMS = [
     kind: "3D game",
     year: "2026",
     summary: "An afternoon on Waikīkī Beach with a small curly dog. Collect shells and sea glass, swim with turtles, and take photos to fill a scrapbook before the sun goes down.",
-    link: "https://claude.ai/artifact/S8kWdAhejixr73n1Aqwb6J", // change to "/waikiki-keepsakes/" once the game is live there
+    link: "/waikiki-keepsakes/",
     action: "Play the game",
     hint: "Free, in your browser, on a phone or computer.",
     image: "img/keepsakes.jpg",
