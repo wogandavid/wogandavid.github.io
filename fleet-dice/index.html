@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fleet Dice companion</title>
+<meta name="description" content="A phone companion for playing Fleet: The Dice Game with the physical dice and score sheets.">
+<meta property="og:title" content="Fleet Dice companion">
+<meta property="og:description" content="A phone companion for playing Fleet: The Dice Game with the physical dice and score sheets.">
+<meta property="og:image" content="https://wogandavid.github.io/img/fleet-dice.png">
+<meta property="og:url" content="https://wogandavid.github.io/fleet-dice/">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Patua+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08222e);--ink:light-dark(#10262f,#eaf4f6);--mut:light-dark(#4b626c,#a5bec7);--line:light-dark(#cfdde2,#21485a);--tint:light-dark(#e4f2f5,#0f3342);--sea:light-dark(#17637f,#0c4258);--sea2:light-dark(#0f4d65,#08303f);--red:light-dark(#cf3520,#ff7a63);--btn:#cf3520;--gold:#f4b733;
+--shrimp:light-dark(#257a31,#6fce7b);--cod:light-dark(#3a3c96,#a3a7ff);--lobster:light-dark(#cf3520,#ff8069);--swordfish:light-dark(#77452f,#dca283);--oyster:light-dark(#7a3a9c,#d09aec);--crab:light-dark(#3b3438,#d5c9ce)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Hind,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px;-webkit-text-size-adjust:100%}
+h1,h2,h3,.big{font-family:"Patua One",Rockwell,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:20px}h2{font-size:27px}h3{font-size:20px}p{margin:6px 0 0}ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 14px;cursor:pointer;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--sea);color:#fff}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:10px}
+header button,header .seg button{background:transparent;color:#fff;border-color:#ffffff80}
+main section[hidden]{display:none}
+/* round scene */
+.scene{background:var(--sea);color:#fff;overflow:hidden}
+.scene .in{padding-top:4px}
+.scene h2{font-size:38px}.scene p{margin-top:2px;font-size:17px}
+.water{position:relative;height:150px;max-width:760px;margin:0 auto}
+.boat{position:absolute;bottom:42px;width:112px;transform:translateX(-50%);transition:left .6s ease}
+.buoys{position:absolute;inset:auto 0 6px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:0 6px}
+.buoys button{all:unset;cursor:pointer;height:46px;display:grid;justify-items:center;align-content:end;font-weight:700;font-size:16px;color:#fff}
+.buoys button:focus-visible{outline:3px solid var(--gold)}
+.buoys i{width:22px;height:13px;display:block}.buoys svg{display:block;width:22px;height:13px}
+.buoys span{min-width:28px;text-align:center;border-radius:9px;line-height:25px}
+.buoys .on span{background:#fff;color:#0f4d65}.buoys .past{opacity:.65}
+.wave{position:absolute;inset:auto 0 0;height:66px;background:var(--sea2)}
+.wave svg{position:absolute;bottom:100%;left:0;width:100%;height:12px;display:block;margin-bottom:-1px}
+.full{width:100vw;left:50%;transform:translateX(-50%)}
+/* phases */
+.ph{border-bottom:1.5px solid var(--line)}
+.ph>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box}
+.ph>button:focus-visible{outline:3px solid var(--gold)}
+.ph .dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:15px;line-height:1}
+.ph.done .dot{background:var(--mut);color:var(--bg)}.ph.now .dot{background:var(--btn);border-color:var(--btn)}
+.ph.now h3{color:var(--red);font-size:25px}.ph.skip h3{color:var(--mut)}.ph small{margin-left:auto;color:var(--mut);font-size:15px;text-align:right}
+.ph .body{padding:0 0 16px 36px}
+.step{display:flex;gap:10px;margin:18px 0}.step .go{flex:1;background:var(--btn);border-color:var(--btn);color:#fff;font-size:18px;min-height:54px}
+/* lookup */
+.tools{padding-top:16px}
+input[type=search],input[type=text],input[type=number],select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:17px}
+.dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:620px){.dice{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.dice button{display:grid;justify-items:center;gap:2px;padding:8px 4px;font-size:15px;background:var(--tint);border-color:transparent;color:var(--c,var(--ink))}
+.dice button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.dice svg{width:38px;height:30px}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.more button{flex:1 1 auto;font-size:15px;padding:6px 10px}
+.more button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.ent{padding:16px 0;border-bottom:1.5px solid var(--line)}.ent h3{color:var(--c,var(--ink));display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ent h3 b{font:700 17px Hind,sans-serif;color:var(--ink);white-space:nowrap}
+.ent:last-child{border:0}
+.trk{display:flex;gap:3px;margin-top:10px}
+.trk span{flex:0 1 27px;aspect-ratio:1;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1}
+.trk .a{border-radius:50%;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;margin-top:12px;align-items:baseline}
+.lv .big{font-size:20px;color:var(--c)}.lv b{white-space:nowrap}
+.note{background:var(--tint);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:16px}
+table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td+td,th+th{text-align:right;font-weight:700}
+/* score */
+.rank{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding-top:16px}
+.rank button{text-align:left;padding:8px 10px;line-height:1.15;background:var(--tint);border-color:transparent;font-weight:500}
+.rank button[aria-pressed=true]{background:var(--sea);color:#fff}
+.rank .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.rank .big{font-size:32px;display:block}
+.rank small{font-size:13px}@media(max-width:350px){.rank{gap:5px}.rank button{padding:8px 6px}#kc{width:140px!important}header h1{font-size:17px}}
+.row{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid var(--line)}
+.row>span:first-child{flex:1;display:flex;align-items:center;gap:8px;line-height:1.2}.row em{font-style:normal;color:var(--mut);font-size:15px}
+.row svg{width:30px;height:24px;flex:none}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.cnt{display:flex;align-items:center;flex:none}.cnt button{width:46px;padding:0;font-size:22px;line-height:1}.cnt output{width:38px;text-align:center;font-weight:700;font-size:19px}
+.cnt button:disabled{opacity:.35}
+.num{width:96px!important;text-align:center;flex:none}
+.tog{min-width:86px;flex:none}.tog[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.reset{margin:28px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+.reset .yes{background:var(--btn);color:#fff;border-color:var(--btn)}
+footer{color:var(--mut);font-size:15px;padding:24px 0}a{color:inherit}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav a{display:grid;place-items:center;min-height:58px;text-decoration:none;font-weight:600;color:var(--mut);border-top:4px solid transparent}
+nav a[aria-current]{color:var(--red);border-color:var(--btn)}
+/* sheet */
+#v-sheet{padding-bottom:270px}
+.sum{display:flex;gap:22px;padding:14px 0 10px;align-items:baseline}.sum .big{font-size:30px;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.col{background:var(--tint);border-radius:10px;color:var(--c);text-align:center}
+.col>button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px 0 10px;border-radius:10px}
+.col>button:focus-visible,.ship button:focus-visible{outline:3px solid var(--gold)}
+.col svg{width:34px;height:27px;display:block;margin:auto}.col b{font-size:13px;letter-spacing:-.4px;display:block;line-height:1.3}
+.bx{width:22px;height:22px;border:2px solid var(--mut);border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:13px;line-height:1;color:var(--ink);background:var(--bg)}
+.col .bx{margin:3px auto 0}.bx.a{border-radius:50%}.bx.f{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--bg)}
+.bx.n{border-color:#d99100;box-shadow:0 0 0 2px var(--gold)}
+.lc{font-size:13px;font-weight:600;color:var(--ink);padding-top:2px}
+.pips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:5px 4px 0;padding:5px 2px;background:var(--bg);border-radius:6px;min-height:20px}
+.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c,var(--ink))}.pips i.f{background:var(--c,var(--ink))}.pips.no{opacity:.45;background:none;border:1.5px dashed var(--mut)}
+.col .pips:last-child{margin-bottom:6px}
+.ships{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ship{background:var(--tint);border-radius:10px;--c:var(--ink)}.ship.wide{grid-column:1/-1}
+.ship button{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:10px;width:100%;border-radius:10px;min-height:44px}
+.ship b{display:flex;justify-content:space-between;gap:6px;line-height:1.2}.ship .t{display:flex;gap:4px;margin-top:7px}.ship small{display:block;font-size:14px;line-height:1.25;margin-top:6px;color:var(--mut);font-weight:400}
+.ship .pips{justify-content:flex-start;background:none;margin:0 8px 6px;padding:2px}
+.hex{display:flex;gap:6px;padding:0 10px 10px}.hex button{width:auto;flex:1;min-height:44px;padding:0;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line)}.hex svg{width:28px;height:22px}.hex button[aria-pressed=true]{background:var(--sea);color:#fff!important}
+.coins{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.coins i{height:26px;border:1.5px solid var(--mut);border-radius:4px;display:grid;place-items:center;font:700 14px/1 Hind,sans-serif;position:relative}
+.coins i.f{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.coins i.s{border-color:transparent;background:none;color:#10262f}.coins i.s::before{content:"";position:absolute;inset:-2px 0;margin:auto;width:28px;max-width:100%;background:#e9a520;clip-path:polygon(50% 0,65% 32%,100% 37%,75% 62%,82% 98%,50% 80%,18% 98%,25% 62%,0 37%,35% 32%)}
+.coins i.s.f{color:var(--bg)}.coins i.s.f::before{background:var(--ink)}.coins i span{position:relative}.coins i.s span{-webkit-text-stroke:4px #e9a520;paint-order:stroke fill}.coins i.s.f span{-webkit-text-stroke-color:var(--ink)}
+.dock{position:fixed;inset:auto 0 calc(62px + env(safe-area-inset-bottom,0px));background:var(--sea);color:#fff;z-index:4;border-radius:16px 16px 0 0}
+.dock .in{padding-block:10px 12px;max-height:56vh;overflow:auto}
+.dock h3{font-size:19px}.dock p{font-size:15px;line-height:1.3}.dock .got{color:#ffe09a}
+.dock .b{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.dock button{background:#fff;color:#10262f;border-color:#fff;flex:1 1 auto;padding:5px 10px;font-size:16px}
+.dock .ln,.dock .ln:disabled{background:transparent;color:#fff;border-color:#ffffff80}.dock .hot{background:var(--gold);border-color:var(--gold)}.dock button:disabled{opacity:.45}
+details{margin-top:24px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="shrimp" viewBox="0 0 38 30"><path fill="currentColor" d="M9 5C22 0 33 7 31 17c-1 7-8 10-14 9l-5 3-1-5-5-1 5-3c8 2 13 1 13-4 0-4-5-5-9-4-5 1-9-2-6-7z"/><path d="M10 6C6 3 4 3 1 5M10 8C6 7 4 8 2 11M17 13l-2 5M21 14l-1 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="cod" viewBox="0 0 38 30"><path fill="currentColor" d="M1 16C6 8 17 6 26 13l10-7c-2 6-2 12 0 18l-10-6C17 25 6 24 1 16zM11 9l7-6 5 7zM13 22l6 5 2-5z"/><circle cx="7.5" cy="14.5" r="1.5" fill="var(--bg)"/></symbol>
+<symbol id="lobster" viewBox="0 0 38 30"><path fill="currentColor" d="M15 8c0-4 8-4 8 0l1 8-2 7 4 5H12l4-5-2-7zM12 10C5 11 1 7 4 1l3 4 4-3c2 3 1 5-2 6l4 1zM26 10c7 1 11-3 8-9l-3 4-4-3c-2 3-1 5 2 6l-4 1z"/><path d="M13 14l-6 2M13 18l-6 3M25 14l6 2M25 18l6 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="swordfish" viewBox="0 0 38 30"><path fill="currentColor" d="M0 14l12-2 4-8 4 7c5 1 8 2 11 4l6-8c-1 6-1 10 1 16l-8-6c-5 3-11 4-17 2l-3 5-1-7z"/><circle cx="12" cy="14.6" r="1.2" fill="var(--bg)"/></symbol>
+<symbol id="oyster" viewBox="0 0 38 30"><path fill="currentColor" d="M4 18C3 8 13 2 23 4c9 1 13 8 11 14-2 7-10 10-18 9C9 27 5 24 4 18z"/><path d="M9 18c1-6 7-9 13-8 5 1 8 4 7 8M14 19c1-3 4-5 8-4 2 0 3 2 3 4" stroke="var(--bg)" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="crab" viewBox="0 0 38 30"><ellipse cx="19" cy="17" rx="9" ry="7" fill="currentColor"/><path d="M11 13L6 8M27 13l5-5M10 17H2M28 17h8M11 20l-7 5M27 20l7 5M14 23l-3 6M24 23l3 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" d="M7 10C2 9 2 3 6 1l1 4 4-2c1 4-1 7-4 7zM31 10c5-1 5-7 1-9l-1 4-4-2c-1 4 1 7 4 7z"/></symbol>
+<symbol id="coins" viewBox="0 0 38 30"><g fill="#f4b733" stroke="#9a6400" stroke-width="1.5"><circle cx="9" cy="11" r="7.5"/><circle cx="19" cy="15" r="7.5"/><circle cx="29" cy="19" r="7.5"/></g></symbol>
+<symbol id="harbor" viewBox="0 0 38 30"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="19" cy="5" r="3"/><path d="M19 8v19M13 12h12M7 17c0 7 6 10 12 10s12-3 12-10"/></g></symbol>
+<symbol id="wharf" viewBox="0 0 38 30"><path fill="currentColor" d="M8 28l2-18h8l2 18zM9 8V4l5-3 5 3v4zM22 28V18l7-5 7 5v10z"/><path d="M9.5 17h9M9 23h10.500" stroke="var(--bg)" stroke-width="2.500"/></symbol>
+<symbol id="market" viewBox="0 0 38 30"><path fill="currentColor" d="M7 3h24l4 9c0 5-6 5-6.500 1-1 4-8 4-9 0-1 4-8 4-9 0C10 17 3 17 3 12zM6 18h3v7h20v-7h3v11H6z"/></symbol>
+<symbol id="fish" viewBox="0 0 22 13"><path fill="currentColor" d="M0 6.500C4 0 11 0 16 5l6-4v11l-6-4C11 13 4 13 0 6.500z"/></symbol>
+</defs></svg>
+<header><div class="in"><h1>Fleet Dice companion</h1><label style="display:flex;align-items:center;gap:8px;font-weight:600">Players <select id="players" style="width:72px;color:#10262f;background:#fff"><option>1<option>2<option>3<option>4</select></label></div></header>
+<main>
+<section id="v-turn"><div class="scene"><div class="in"><h2 id="rt"></h2><p id="rs"></p></div><div class="water">
+<div class="wave full"><svg viewBox="0 0 400 12" preserveAspectRatio="none"><path fill="var(--sea2)" d="M0 12V6q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v6z"/></svg></div>
+<svg class="boat" id="boat" viewBox="0 0 112 80" aria-hidden="true"><path d="M62 30V4M62 7l30 27M62 7L30 30" stroke="#d9e6ea" stroke-width="2.500" fill="none"/><path fill="#fff" d="M36 30h34v22H36z"/><path fill="#cfdde2" d="M58 30h12v22H58z"/><path fill="#cf3520" d="M32 24h42v7H32z"/><path fill="#0f4d65" d="M41 35h9v9h-9zM54 35h9v9h-9z"/><path fill="#cf3520" d="M4 44l104-6c-3 16-9 28-18 34H20C12 64 7 54 4 44z"/><path fill="#9c2413" d="M14 62h84c-2 4-5 7-8 10H20c-2-3-4-6-6-10z"/><path d="M4 44l104-6" stroke="#fff" stroke-width="4"/><circle cx="82" cy="54" r="4" fill="#fff"/><path fill="#f4b733" d="M76 30h16v10H76z"/></svg>
+<div class="buoys" id="buoys"></div></div></div>
+<div class="in"><div id="phases"></div><div id="warn"></div><div class="step"><button id="back">Back</button><button class="go" id="next"></button></div><div class="reset" id="over" style="margin-top:0"></div></div></section>
+<section id="v-sheet" hidden><div class="in"><div id="sbox"></div></div><div class="dock"><div class="in" id="dock" aria-live="polite"></div></div></section>
+<section id="v-lookup" hidden><div class="in"><div class="tools"><input type="search" id="q" placeholder="Search, e.g. reroll, full boat" aria-label="Search the rules" autocomplete="off"></div><div class="dice" id="dice"></div><div class="more" id="more"></div><div id="ents" aria-live="polite"></div></div></section>
+<section id="v-score" hidden><div class="in"><div class="rank" id="rank"></div><div id="card"></div><div class="reset" id="reset"></div></div></section>
+</main>
+<div class="in"><footer>Numbers come from the printed score sheet and the <a href="https://how-to-play.s3.us-east-2.amazonaws.com/245961/rules/245961_rules.pdf">2020 rulebook</a>. Unofficial fan-made aid for people who own the game.</footer></div>
+<nav><div><a href="#turn">Turn</a><a href="#sheet">My sheet</a><a href="#lookup">Look up</a><a href="#score">Score</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=i=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`;
+const FISH=[['shrimp','Shrimp',2,5],['cod','Cod',1,6],['lobster','Lobster',1,7],['swordfish','Swordfish',2,4],['oyster','Oyster',1,3]];
+const trk=s=>`<div class="trk" role="img" aria-label="Boxes in order: ${[...s].map(c=>({'-':'plain',L:'license',B:'boat','?':'license or boat',F:'fishing',O:'completes it'})[c]).join(', ')}">${[...s].map(c=>c=='-'?'<span></span>':`<span class="a">${c=='O'?'✓':c}</span>`).join('')}</div>`;
+const LV={shrimp:['Use it as any boat die face, including three coins.','Use it as any boat die face, and take a star action.','Use it as any two boat die faces, and take a star action.'],
+cod:['Gain 1 coin each time you launch any boat.','Gain 2 coins each time you launch any boat.','Gain 3 coins each time you launch any boat.'],
+lobster:['+1 coin in every income phase.','+2 coins in every income phase.','+3 coins in every income phase.'],
+swordfish:['After fishing, take a star action.','After fishing, take a star action and gain 1 coin.','After fishing, take two star actions.'],
+oyster:['Oyster boats hold 6 fish.','Oyster boats hold 8 fish.','Oyster boats hold 10 fish.']};
+const EX={shrimp:'Works only on a Shrimp die you select yourself. It never applies to the shared die, or to a die used at the Seafood Buffet.',cod:'Counts harbor boats too: King Crab, Research Vessel, Barge and Inuit.',lobster:'Total income is capped at 10 coins per income phase.',swordfish:'Does not trigger on Captain’s Club fishing.',oyster:'Each Oyster boat catches 2 fish, or 1 fish and 1 coin, each time you fish. A full Oyster boat gives no coins.'};
+const E=[];const add=(g,t,h,vp,c)=>E.push({g,t,h,vp,c});
+FISH.forEach(([k,n,b,l])=>add(k,n,trk('-LB-?-B-?--?')+`<div class="lv">${LV[k].map((x,i)=>`<span class="big">${i+1}</span><span>${x}${i==1?' Also gain 2 coins now.':''}</span><b>${i==2?l+' VP':''}</b>`).join('')}</div><p class="note">${EX[k]}</p><p>Each boat is worth ${b} VP${k=='oyster'?'':' and holds 4 fish'}. A new license level replaces the one before it.</p>`,'',k));
+add('coins','Three coins','<p>Fill the next 3 boxes on your coin track. Each star you fill gives a star action straight away.</p>');
+add('coins','Any die as a coin','<p>In the boat or town phase, take 1 coin instead of using a die normally. This works for the die you select and the shared die. With the Bait Shop it is 2 coins.</p>');
+add('coins','Star actions','<p>Fill the topmost open box in any section of your sheet, including harbor ships and wharf buildings. If it is an activation circle, carry it out now.</p><p class="note">A star can’t fill a coin box, a fish box or a Seafood Buffet hex. Stars earned while fishing wait until all fishing is done.</p>');
+add('coins','Where the stars are','<table><tr><td>Coins 1–20</td><td>3, 6, 9, 12, 15, 18</td></tr><tr><td>21–40</td><td>22, 26, 30, 34, 38</td></tr><tr><td>41–60</td><td>43, 48, 53, 58</td></tr><tr><td>61–80</td><td>63, 68, 73, 78</td></tr><tr><td>81–100</td><td>83, 88, 93, 98</td></tr><tr><td>101–118</td><td>103, 108, 113, 118</td></tr></table>');
+add('harbor','King Crab',trk('----L-B-B-B')+'<p>The first circle activates the license. Choose one bonus right away; no other player can take the same one.</p><ul><li>2 VP per building</li><li>1 VP per 6 fish</li><li>1 VP per license</li><li>1 VP per 10 coins</li></ul><p>The bonus scores at most 10 VP. Each later circle launches a King Crab boat worth 3 VP that holds 4 fish.</p>','5 VP','crab');
+add('harbor','Captain’s Club',trk('-F--F--F')+'<p>Each F is a fishing phase just for you, right now. Every boat you have launched catches as normal. Swordfish licenses don’t apply. It does not count as a boat.</p>');
+add('harbor','Research Vessel',trk('BB')+'<p>Every box launches a vessel. They catch no fish and never count as full boats, but other boat bonuses apply.</p>','1 VP each');
+add('harbor','Barge',trk('--B')+'<p>At the start of each fishing phase, including Captain’s Club, it catches 1 fish for each full boat you have. It holds 10 fish.</p>');
+add('harbor','Inuit',trk('B-B')+'<p>Each circle launches a boat that catches 1 fish every fishing phase and holds 4.</p>');
+add('wharf','Casino',trk('-O')+'<p>You may reroll the die you select, in either phase, and use the new result.</p>','2 VP');
+add('wharf','Ama’s Bank & Trust'.replace('&','&amp;'),trk('OOO')+'<p>No ability. Every box filled scores 2 VP.</p>','2 VP per box');
+add('wharf','Seafood Buffet',trk('O')+'<p>On later turns, use a boat die to fill its matching hex here instead of using it normally. Score by how many different hexes you fill.</p><table><tr><td>1 hex</td><td>1 VP</td></tr><tr><td>2 hexes</td><td>3 VP</td></tr><tr><td>3 hexes</td><td>6 VP</td></tr><tr><td>4 hexes</td><td>10 VP</td></tr><tr><td>5 hexes</td><td>15 VP</td></tr></table><p class="note">Stars can’t fill a hex, and Shrimp licenses don’t apply here.</p>','1 to 15 VP');
+add('wharf','Salvage Yard',trk('-O')+'<p>Use any die as a star action instead of its face. You can do this 3 times per game; fill a star beside the building each time.</p>','2 VP');
+add('wharf','Fisherman’s Pub',trk('---O')+'<p>No ability. It scores only if all four boxes are filled.</p>','10 VP');
+add('wharf','Bait Shop',trk('-O')+'<p>Taking any die as a coin gives you 2 coins instead of 1.</p>','2 VP');
+add('wharf','Smokehouse',trk('-O')+'<p>Gain 2 extra coins whenever you use the market.</p>','3 VP');
+add('wharf','Ridback Canning Co.',trk('O')+'<p>In the income phase, gain 1 extra coin for each full boat. Total income is capped at 10.</p>','1 VP');
+add('market','Market','<p>Gain coins based on the fish you have caught so far. You keep the fish.</p><table><tr><th>Fish caught</th><th>Coins</th></tr>'+[['0–4',2],['5–11',3],['12–19',4],['20–29',5],['30–39',6],['40+',7]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table><p>Add 2 if you have the Smokehouse.</p>');
+add('setup','Starting bonus','<p>Everyone rolls a boat die and fills the first 3 boxes of that type, which gives a level 1 license and a launched boat. Reroll three coins.</p><p>Pick the first player at random.</p>');
+add('setup','Dice pools','<table><tr><th>Players</th><th>Boat phase · Town phase</th></tr><tr><td>1 or 2</td><td>3 boat · 2 town + 1 boat</td></tr><tr><td>3</td><td>4 boat · 3 town + 1 boat</td></tr><tr><td>4</td><td>5 boat · 4 town + 1 boat</td></tr></table>');
+add('setup','Reading the boxes','<p>Always fill the topmost open box in a section and never skip one. Circles do something: B launches a boat, L activates a license, ? is your choice of the two, and F is a personal fishing phase.</p>');
+add('rulings','Shrimp as three coins','<p>Yes. A Shrimp license lets the die be any boat die face, and the rulebook says that includes three coins.</p>');
+add('rulings','What is a full boat?','<p>A boat with every fish box filled. It catches nothing more. Full boats feed the Barge and Ridback Canning Co. Research Vessels never count as full.</p>');
+add('rulings','King Crab, per license','<p>Every license you activated counts, so three Shrimp licenses are 3 VP. The King Crab license counts too. This is a designer ruling quoted in the <a href="https://www.rulespal.com/fleet-the-dice-game/faq/king-crab-one-per-license">RulesPal FAQ</a>, not in the rulebook.</p>');
+add('rulings','King Crab, per building','<p>A building counts once its circle is filled. Ama’s Bank counts as one building, however many of its circles you fill. This is from the <a href="https://www.rulespal.com/fleet-the-dice-game/faq/king-crab-building-bonus">RulesPal FAQ</a>.</p>');
+add('rulings','Older rulebooks','<p>The first edition had an income track, and its Lobster licenses paid by number of boats launched. The printed sheet here has neither: Lobster is a flat +1, +2 or +3.</p>');
+add('rulings','Ties','<p>The tied player with the most fish wins. If still tied, share the victory.</p>');
+add('solo','Playing solo','<p>Play 8 rounds with the 2-player dice. You go first in odd rounds and Captain Ruth goes first in even rounds. Put her tokens on Shrimp, King Crab and Casino.</p><p>Her selected die strikes out the 2 bottom-most open boxes of a section. On the shared die, she strikes 1.</p><p>A struck circle is gone, except on the wharf: you can still complete a building if you do it before she strikes every box.</p>');
+add('solo','Which die she takes','<p>Boat phase: the type her token is on, or the next one clockwise with open boxes. She takes three coins only when there is no other choice, and then strikes 1 box at her boat token.</p><p>Town phase: harbor, then wharf, then boat die, then market. For harbor and wharf she strikes at her token. Market strikes your next coin star, and you skip it.</p>');
+add('solo','Moving her tokens','<p>At the end of each round move all three, skipping sections with no open boxes.</p><ul><li>Boats: Shrimp, Cod, Lobster, Swordfish, Oyster</li><li>Harbor: King Crab, Captain’s Club, Research Vessel, Barge, Inuit</li><li>Wharf: Casino, Ama’s, Salvage Yard, Bait Shop, Ridback, Smokehouse, Pub, Buffet</li></ul>');
+const TIER=[[85,'Salty Captain'],[75,'O Captain! My Captain'],[65,'Mate'],[50,'Deckhand'],[0,'Greenhorn']];
+add('solo','How you did','<table><tr><td>85 or more</td><td>Salty Captain</td></tr><tr><td>75–84</td><td>O Captain! My Captain</td></tr><tr><td>65–74</td><td>Mate</td></tr><tr><td>50–64</td><td>Deckhand</td></tr><tr><td>Under 50</td><td>Greenhorn</td></tr></table>');
+const DICE=[...FISH.map(f=>[f[0],f[1]]),['coins','Coins'],['harbor','Harbor'],['wharf','Wharf'],['market','Market']],MORE=[['setup','Setup'],['rulings','Rulings'],['solo','Solo']];
+const strip=h=>h.replace(/<[^>]*>/g,' ').toLowerCase().replace(/’/g,"'").replace(/&amp;/g,'&');
+E.forEach(e=>e.s=strip(e.t+' '+e.h));
+
+const B8=[['casino','Casino',2],['salvage','Salvage Yard',2],['pub','Fisherman’s Pub',10],['bait','Bait Shop',2],['smoke','Smokehouse',3],['ridback','Ridback Canning Co.',1]];
+const BOATS=[...FISH.map(f=>[f[0],f[1],f[2],3]),['crab','King Crab',3,3],['research','Research Vessel',1,2]];
+const KC={building:'2 VP per building',fish:'1 VP per 6 fish',license:'1 VP per license',coins:'1 VP per 10 coins'};
+const blank=i=>({name:'Player '+(i+1),fish:0,coins:0,other:0,boats:{},lic:{},kc:'',b:{},ama:0,buf:0,hex:0});
+const newSheet=()=>({on:0,tr:{},lic:{},boats:{},hex:{},salv:0,coins:0,kc:'',todo:[],inc:{},fished:{},dice:{},msg:[]});
+const fresh=()=>({sh:newSheet(),hist:[],players:3,round:1,phase:0,look:'shrimp',cur:0,p:[0,1,2,3].map(blank)});
+let S,confirmNew=false,confirmOver=false;const KEY='fleet-dice-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const calc=p=>{const boats=BOATS.reduce((a,[k,,v])=>a+v*(p.boats[k]||0),0),
+lics=FISH.reduce((a,[k,,,v])=>a+((p.lic[k]||0)==3?v:0),0)+(p.kc?5:0),
+blds=B8.reduce((a,[k,,v])=>a+(p.b[k]?v:0),0)+p.ama*2+(p.buf?[0,1,3,6,10,15][p.hex]:0);
+const nb=B8.filter(([k])=>p.b[k]).length+(p.ama>0)+(p.buf?1:0),nl=FISH.reduce((a,[k])=>a+(p.lic[k]||0),0)+1;
+const bonus=Math.min(10,{building:nb*2,fish:Math.floor(p.fish/6),license:nl,coins:Math.floor(p.coins/10)}[p.kc]||0);
+return{fish:p.fish,boats,lics,blds,bonus,total:p.fish+boats+lics+blds+bonus+p.other}};
+
+/* ---- interactive sheet: each action returns an error string, or nothing ---- */
+const FT='-LB-?-B-?--?',TR={...Object.fromEntries(FISH.map(f=>[f[0],FT])),crab:'----L-B-B-B',club:'-F--F--F',research:'BB',barge:'--B',inuit:'B-B',casino:'-O',ama:'OOO',buf:'O',salvage:'-O',pub:'---O',bait:'-O',smoke:'-O',ridback:'O'};
+const NM={...Object.fromEntries(FISH.map(f=>[f[0],f[1]])),crab:'King Crab',club:'Captain’s Club',research:'Research Vessel',barge:'Barge',inuit:'Inuit',casino:'Casino',ama:'Ama’s Bank & Trust',buf:'Seafood Buffet',salvage:'Salvage Yard',pub:'Fisherman’s Pub',bait:'Bait Shop',smoke:'Smokehouse',ridback:'Ridback Canning Co.'};
+const SHIPS=['crab','club','research','barge','inuit'],WH=['casino','ama','buf','salvage','pub','bait','smoke','ridback'];
+const isFish=k=>TR[k]==FT,STAR=new Set([3,6,9,12,15,18,22,26,30,34,38,43,48,53,58,63,68,73,78,83,88,93,98,103,108,113,118]);
+const pl=(n,w)=>n+' '+w+(n==1||w=='fish'?'':'s');
+const nf=k=>S.sh.tr[k]||0,lv=k=>S.sh.lic[k]||0,bl=k=>S.sh.boats[k]||[],done=k=>nf(k)==TR[k].length;
+const cap=k=>k=='research'?0:k=='barge'?10:k=='oyster'?[6,6,8,10][lv('oyster')]:4;
+const fishN=()=>Object.values(S.sh.boats).flat().reduce((a,b)=>a+b,0);
+const fullN=()=>Object.keys(S.sh.boats).reduce((a,k)=>a+(k=='research'?0:bl(k).filter(x=>x>=cap(k)).length),0);
+const say=t=>S.sh.msg.push(t),owe=(t,x)=>S.sh.todo.push({t,...x}),has=t=>S.sh.todo.findIndex(x=>x.t==t),drop=t=>S.sh.todo.splice(has(t),1)[0];
+const gain=(n,why)=>{say(`+${pl(n,'coin')}: ${why}`);for(;n>0&&S.sh.coins<118;n--)if(STAR.has(++S.sh.coins))owe('star',{why:'coin '+S.sh.coins})};
+const launch=k=>{(S.sh.boats[k]??=[]).push(0);say(`${NM[k]} boat launched`.replace('Vessel boat','Vessel').replace('Barge boat','Barge'));if(lv('cod'))gain(lv('cod'),'Cod license')};
+const license=k=>{S.sh.lic[k]=lv(k)+1;if(k=='crab'){say('King Crab license');owe('kc')}else{say(`${NM[k]} license ${lv(k)}`);if(lv(k)==2)gain(2,'second license')}};
+const fishing=own=>{let n=0;const S0=S.sh.boats,full=fullN();if(S0.barge){const g=Math.min(full,10-S0.barge[0]);S0.barge[0]+=g;n+=g}
+for(const k in S0)if(k!='barge'&&k!='research')S0[k].forEach((x,i)=>{if(x>=cap(k))return;if(k=='oyster')owe('oyster',{i});else{S0[k][i]++;n++}});
+say(`Caught ${pl(n,'fish')}${has('oyster')>=0?', Oyster boats still to choose':''}`);
+const w=own?0:lv('swordfish');if(w){for(let i=0;i<(w==3?2:1);i++)owe('star',{why:'Swordfish license'});if(w==2)gain(1,'Swordfish license')}};
+const fill=k=>{S.sh.tr[k]=nf(k)+1;const c=TR[k][nf(k)-1];say(`Marked ${NM[k]}`);
+if(c=='L')license(k);if(c=='B')launch(k);if(c=='F')fishing(1);if(c=='O'&&k!='ama')say(`${NM[k]} complete`);
+if(c=='?')lv(k)>=3?launch(k):bl(k).length>=3?license(k):owe('pick',{k})};
+const dk=()=>S.round+'-'+S.phase,diceN=()=>S.sh.dice[dk()]||0,dicePhase=()=>S.phase==0||S.phase==3;
+const useDie=()=>{S.sh.dice[dk()]=diceN()+1;if(diceN()>2)say('That is more than 2 dice this phase. Undo if it was a slip.')};
+const blocked=()=>['pick','kc','oyster'].some(t=>has(t)>=0);
+const noDie=()=>blocked()?'Make the choice below first.':has('wild')>=0||has('star')>=0?'Use what you are owed first.':!dicePhase()?'No dice in this phase.':'';
+const incomeN=()=>Math.min(10,1+lv('lobster')+(done('ridback')?fullN():0));
+const marketN=()=>{const f=fishN();return(f>=40?7:f>=30?6:f>=20?5:f>=12?4:f>=5?3:2)+(done('smoke')?2:0)};
+const ACT={
+mark(k){if(blocked())return'Make the choice below first.';if(done(k))return`${NM[k]} is full.`;
+if(isFish(k)&&has('wild')>=0){drop('wild');return void fill(k)}
+if(has('star')>=0){drop('star');return void fill(k)}
+if(has('wild')>=0)return'The Shrimp license works as a boat die: tap a fish column or Three coins.';
+const e=noDie();if(e)return e;if(!isFish(k)&&S.phase!=3)return'That needs a town die or a star.';
+const w=k=='shrimp'&&diceN()==0?lv('shrimp'):0;useDie();if(w==3)owe('wild');if(w>1)owe('star',{why:'Shrimp license'});fill(k)},
+shrimp(){const e=noDie();if(e)return e;const w=lv('shrimp');useDie();for(let i=0;i<(w==3?2:1);i++)owe('wild');if(w>1)owe('star',{why:'Shrimp license'})},
+three(){if(!blocked()&&has('wild')>=0)drop('wild');else{const e=noDie();if(e)return e;useDie()}gain(3,'three coins')},
+coin(){const e=noDie();if(e)return e;useDie();gain(done('bait')?2:1,'die used as a coin')},
+market(){const e=noDie();if(e)return e;useDie();gain(marketN(),'market')},
+salv(){const e=noDie();if(e)return e;useDie();S.sh.salv++;owe('star',{why:'Salvage Yard'})},
+hex(k){if(!done('buf'))return'Build the Seafood Buffet first.';if(S.sh.hex[k])return'That hex is already filled.';const e=noDie();if(e)return e;useDie();S.sh.hex[k]=1;say(`Seafood Buffet: ${NM[k]} hex`)},
+income(){if(blocked())return'Make the choice below first.';S.sh.inc[S.round]=1;gain(incomeN(),'income')},
+fish(){if(blocked()||has('star')>=0)return'Use what you are owed first.';S.sh.fished[S.round]=1;fishing(0)},
+pick(v){const t=drop('pick');v=='L'?license(t.k):launch(t.k)},
+kc(v){drop('kc');S.sh.kc=v;say('King Crab bonus: '+KC[v])},
+oyster(v){const t=drop('oyster'),b=S.sh.boats.oyster;if(v=='c'){b[t.i]++;say('1 fish');gain(1,'Oyster boat')}else{const g=Math.min(2,cap('oyster')-b[t.i]);b[t.i]+=g;say('Oyster boat: '+pl(g,'fish'))}},
+skip(t){say(t=='star'?'Star action skipped':'Shrimp use skipped');drop(t)},
+begin(k){S.sh.on=1;if(k)for(let i=0;i<3;i++)fill(k)},
+fixcoin(d){S.sh.coins=Math.max(0,Math.min(118,S.sh.coins+ +d))},
+fixfish(v){const[k,i,d]=v.split('.');S.sh.boats[k][i]=Math.max(0,Math.min(cap(k),S.sh.boats[k][i]+ +d))}};
+let toast='',skip=false,fixing=false;
+const act=(a,v)=>{const was=JSON.stringify(S.sh);S.sh.msg=[];toast='';skip=false;const e=ACT[a](v);
+if(e){S.sh=JSON.parse(was);toast=e}else{S.hist.push(was);if(S.hist.length>25)S.hist.shift()}save();sheet()};
+const due=()=>{const o=[];if(!S.sh.on)return o;const c=t=>S.sh.todo.filter(x=>x.t==t).length;
+if(S.phase==1&&!S.sh.inc[S.round])o.push(`Collect your income: ${pl(incomeN(),'coin')}`);
+if(S.phase==2&&even()&&!S.sh.fished[S.round])o.push('Fish with your boats');
+if(c('star'))o.push(`Use ${pl(c('star'),'star action')}`);if(c('wild'))o.push('Use your Shrimp license');if(blocked())o.push('Finish a choice on your sheet');return o};
+const dueAll=()=>[...due(),...(S.sh.on&&dicePhase()&&diceN()<2?[diceN()?'Mark the shared die':'Mark your die and the shared die']:[])];
+const step=()=>{if(dueAll().length&&!skip){skip=true;return show()}skip=false;toast='';S.sh.msg=[];
+if(S.phase==3){if(S.round==rounds())return go('score');S.round++;S.phase=0}else S.phase+=S.phase==1&&!even()?2:1;save();show();if(!$('v-turn').hidden)scrollTo(0,0)};
+const nextName=()=>S.phase==3?(S.round==rounds()?'Score the game':`Start round ${S.round+1}`):'Next: '+['boat','income','fishing','town'][S.phase==1&&!even()?3:S.phase+1];
+const sheetP=()=>({...S.p[0],fish:fishN(),coins:S.sh.coins,boats:Object.fromEntries(BOATS.map(([k])=>[k,bl(k).length])),lic:S.sh.lic,kc:S.sh.kc||(lv('crab')?'none':''),b:Object.fromEntries(B8.map(([k])=>[k,done(k)])),ama:nf('ama'),buf:nf('buf'),hex:Object.keys(S.sh.hex).length});
+const bx=(k,cl='')=>[...TR[k]].map((c,i)=>`<span class="bx ${c=='-'?'':'a'} ${i<nf(k)?'f':i==nf(k)?'n':''}">${i<nf(k)?(c=='-'?'✕':c=='O'?'✓':c):c=='-'||c=='O'?'':c}</span>`).join('');
+const pips=(k,x)=>x==null?'<div class="pips no"></div>':`<div class="pips" role="img" aria-label="${x} of ${cap(k)} fish">${Array.from({length:cap(k)},(_,i)=>`<i class="${i<x?'f':''}"></i>`).join('')}</div>`;
+const tl=k=>`${esc(NM[k])}, ${nf(k)} of ${TR[k].length} boxes filled. Mark the next box`;
+const LS={shrimp:['','Any face','Any + star','2 any + star'],cod:['','Boat = 1 coin','Boat = 2 coins','Boat = 3 coins'],lobster:['','Income +1','Income +2','Income +3'],swordfish:['','Star','Star + 1 coin','2 stars'],oyster:['','Holds 6','Holds 8','Holds 10']};
+const WT={casino:'May reroll your die',ama:'2 VP a box',buf:'Boat dice fill hexes',salvage:'Die as a star, 3 uses',pub:'10 VP when full',bait:'Any die = 2 coins',smoke:'Market +2 coins',ridback:'Income +1 per full boat'};
+function sheet(){const s=S.sh,nx=[...STAR].find(x=>x>s.coins);
+$('sbox').innerHTML=`<div class="sum"><span><span class="big">${calc(sheetP()).total}</span>VP so far</span><span><span class="big">${fishN()}</span>fish</span><span><span class="big">${s.coins}</span>coins</span></div>
+<div class="cols">${FISH.map(([k,n])=>`<div class="col" style="--c:var(--${k})"><button data-a="mark" data-v="${k}" aria-label="${tl(k)}">${ic(k)}<b>${n}</b>${bx(k)}</button><div class="lc" style="min-height:58px">${lv(k)?`License ${lv(k)}<br>${LS[k][lv(k)]}`:'No license'}</div>${[0,1,2].map(i=>pips(k,bl(k)[i])).join('')}</div>`).join('')}</div>
+<div class="grp"><h3>Harbor</h3></div><div class="ships">${SHIPS.map(k=>`<div class="ship ${k=='crab'||k=='club'?'wide':''}"><button data-a="mark" data-v="${k}" aria-label="${tl(k)}"><b>${NM[k]}</b><span class="t">${bx(k)}</span>${k=='crab'&&s.kc?`<small>${KC[s.kc]}</small>`:''}</button>${k=='club'||k=='research'?'':bl(k).map(x=>pips(k,x)).join('')}</div>`).join('')}</div>
+<div class="grp"><h3>Wharf</h3></div><div class="ships">${WH.map(k=>`<div class="ship ${k=='buf'?'wide':''}"><button data-a="mark" data-v="${k}" aria-label="${tl(k)}"><b>${esc(NM[k])}</b><span class="t">${bx(k)}</span><small>${WT[k]}${k=='salvage'&&done(k)?` (${3-s.salv} left)`:''}</small></button>${k=='buf'&&done(k)?`<div class="hex">${FISH.map(([f,n])=>`<button data-a="hex" data-v="${f}" aria-pressed="${!!s.hex[f]}" aria-label="${n} hex" style="color:var(--${f})">${ic(f)}</button>`).join('')}</div>`:''}</div>`).join('')}</div>
+<div class="grp"><h3>Coins</h3><b>${nx?`${pl(nx-s.coins,'coin')} to the next star`:'All stars reached'}</b></div><div class="coins" role="img" aria-label="${s.coins} of 118 coins">${Array.from({length:118},(_,i)=>`<i class="${STAR.has(i+1)?'s ':''}${i<s.coins?'f':''}">${i%10==9?`<span>${i+1}</span>`:''}</i>`).join('')}</div>
+<details id="fix"${fixing?' open':''}><summary>Correct fish or coins</summary><p>These change the number only. They don’t trigger stars or bonuses.</p>${[['Coins','fixcoin','',s.coins,118],...Object.keys(s.boats).filter(k=>k!='research').flatMap(k=>bl(k).map((x,i)=>[`${NM[k]} ${k=='barge'?'':'boat '+(i+1)}`,'fixfish',k+'.'+i+'.',x,cap(k)]))].map(([n,a,v,x,m])=>row(n,`<span class="cnt"><button data-a="${a}" data-v="${v}-1" aria-label="Fewer: ${n}"${x<=0?' disabled':''}>−</button><output>${x}</output><button data-a="${a}" data-v="${v}1" aria-label="More: ${n}"${x>=m?' disabled':''}>+</button></span>`)).join('')}</details>`;
+$('fix').ontoggle=e=>fixing=e.target.open;dock()}
+function dock(){const s=S.sh,B=(t,a,v='',c='')=>`<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;let h='',p='',b='';const t=['pick','kc','oyster','wild','star'].map(x=>s.todo.find(y=>y.t==x)).find(Boolean),st=s.todo.filter(x=>x.t=='star');
+if(!s.on){h='What did you roll for your starting boat?';p='This fills the first 3 boxes: a license and a boat.';b=FISH.map(f=>B(f[1],'begin',f[0])).join('')+B('Start with an empty sheet','begin','','ln')}
+else if(t?.t=='pick'){h=`${NM[t.k]}: license or boat?`;b=B(`License ${lv(t.k)+1}`,'pick','L')+B('Boat','pick','B')}
+else if(t?.t=='kc'){h='Choose your King Crab bonus';p='Pick one no other player has.';b=Object.entries(KC).map(([k,v])=>B(v,'kc',k)).join('')}
+else if(t?.t=='oyster'){const one=cap('oyster')-bl('oyster')[t.i]<2;h=`Oyster boat ${t.i+1}: what does it catch?`;b=B(one?'1 fish (then full)':'2 fish','oyster','f')+B('1 fish + 1 coin','oyster','c')}
+else if(t?.t=='wild'){const n=s.todo.filter(x=>x.t=='wild').length;h=`Shrimp license: use as any boat face${n>1?', '+n+' times':''}`;p=`Tap a fish column, or take three coins.${st.length?' You also have '+pl(st.length,'star action')+'.':''}`;b=B('Three coins','three')+B('Skip','skip','wild','ln')}
+else if(t){h=`${pl(st.length,'star action')} to use`;p=`From ${st.map(x=>x.why).join(', ')}. Tap any column, ship or building to fill its next box.`;b=B('Skip','skip','star','ln')}
+else if(S.phase==1)s.inc[S.round]?h='Income collected':(h='Collect your income',p=`1 base${lv('lobster')?` + ${lv('lobster')} Lobster`:''}${done('ridback')?` + ${fullN()} full boats`:''}${incomeN()==10?' (10 is the most)':''}`,b=B(`Collect ${pl(incomeN(),'coin')}`,'income','','hot'));
+else if(S.phase==2)!even()?h='No fishing this round':s.fished[S.round]?h='Fishing done':(h='Time to fish',p='Fills a fish on every boat, and the Barge.'+(lv('swordfish')?' Your Swordfish bonus follows.':''),b=B('Fish with all boats','fish','','hot'));
+else{const n=diceN();h=n>1?'Both dice marked':n?'Now the shared die':'Mark the die you chose';
+if(n<2){p=(S.phase==3?'Tap its column, ship or building, or:':'Tap its column, or:')+(!n&&done('casino')?' You may reroll it first (Casino).':'');
+b=(S.phase==3?B(`Market +${marketN()}`,'market'):'')+B('Three coins','three')+B(`Any die = ${pl(done('bait')?2:1,'coin')}`,'coin')+(!n&&lv('shrimp')?B('Shrimp die as any face','shrimp','','hot'):'')+(done('salvage')&&s.salv<3?B(`Die as a star (${3-s.salv} left)`,'salv','','hot'):'')}}
+const miss=skip?dueAll():[];
+$('dock').innerHTML=`<p>${s.on?`Round ${S.round}, ${['boat','income','fishing','town'][S.phase]} phase`:''}</p>${toast?`<p class="got" role="alert">${toast}</p>`:s.msg.length?`<p class="got">${s.msg.map(esc).join('. ')}.</p>`:''}<h3 style="margin-top:4px">${miss.length?'Before you move on':h}</h3>${miss.length?`<p>${miss.join('. ')}.</p>`:p?`<p>${p}</p>`:''}<div class="b">${b}</div>${s.on?`<div class="b"><button class="ln" data-a="undo"${S.hist.length?'':' disabled'}>Undo</button><button class="${!dueAll().length?'hot':'ln'}" data-a="next">${miss.length?'Move on anyway':nextName()}</button></div>`:''}`}
+
+const rounds=()=>S.players==1?8:10,even=()=>S.round%2==0;
+function turn(){const R=rounds();if(S.round>R){S.round=R}
+$('rt').textContent=`Round ${S.round} of ${R}`;$('rs').textContent=even()?'Boats fish this round':'No fishing this round';
+$('boat').style.left=Math.max(15,Math.min(85,(S.round-.5)/R*100))+'%';
+$('buoys').innerHTML=Array.from({length:R},(_,i)=>i+1).map(n=>`<button data-r="${n}" class="${n==S.round?'on':n<S.round?'past':''}" aria-label="Go to round ${n}${n%2?'':', fishing round'}"${n==S.round?' aria-current="step"':''}><i>${n%2?'':'<svg><use href="#fish"/></svg>'}</i><span>${n}</span></button>`).join('');
+const n=Math.max(2,S.players),solo=S.players==1,
+P=[['Boat',`${n+1} boat dice`,`<p>First player rolls ${n+1} boat dice. In turn order, ${solo?'you and Captain Ruth each':'each player'} select${solo?'':'s'} one and use${solo?'':'s'} it.</p><p>Then everyone uses the one die left over.</p><p class="note">Any die can be 1 coin instead (2 with the Bait Shop).</p>`],
+['Income','1 coin + bonuses','<p>Everyone gains 1 coin, plus:</p><ul><li>Lobster license: +1, +2 or +3</li><li>Ridback Canning Co.: +1 per full boat</li></ul><p>The most you can gain is 10.</p>'],
+['Fishing',even()?'every boat catches':'even rounds only','<ul><li>Barge first: 1 fish per full boat you have</li><li>Each launched boat: 1 fish</li><li>Each Oyster boat: 2 fish, or 1 fish and 1 coin</li><li>Full boats and Research Vessels: nothing</li></ul><p>Then take any stars you earned, and your Swordfish bonus.</p>'],
+['Town',`${n} town + 1 boat die`,`<p>First player rolls ${n} town dice and 1 boat die. Select, then share the last die, as in the boat phase.</p><ul><li>Harbor: next box on any ship</li><li>Wharf: next box on any building</li><li>Market: coins for your fish</li><li>Boat die: as usual</li></ul><p class="note">${solo?'End of round: move Captain Ruth’s three tokens.':'End of round: pass the first player marker to the left.'}</p>`]];
+$('phases').innerHTML=P.map(([t,m,b],i)=>{const sk=i==2&&!even(),now=i==S.phase;return`<div class="ph ${now?'now':i<S.phase?'done':''} ${sk?'skip':''}"><button data-p="${i}" aria-expanded="${now}"><span class="dot">${i<S.phase&&!sk?'✓':''}</span><h3>${t}</h3><small>${m}</small></button>${now?`<div class="body">${sk?'<p>Skip this phase in odd rounds.</p>':b}</div>`:''}</div>`}).join('');
+const w=skip?dueAll():due();$('warn').innerHTML=w.length?`<p class="note" role="status"><b>On your sheet:</b> ${w.join('. ')}. <a href="#sheet">Open my sheet</a></p>`:'';
+$('next').textContent=skip&&w.length?'Move on anyway':nextName();
+$('back').disabled=S.round==1&&S.phase==0;
+$('over').innerHTML=confirmOver?'<button class="yes" data-o="all">Round 1, clear scores</button><button data-o="round">Round 1, keep scores</button><button data-o="no">Cancel</button>':'<button data-o="ask">Start over</button>'}
+function look(){const q=strip($('q').value.trim()).replace(/\s+/g,' ');const b=([k,n],i)=>`<button data-l="${k}" style="--c:var(--${k},var(--ink))" aria-pressed="${!q&&S.look==k}">${i?ic(k):''}${n}</button>`;
+$('dice').innerHTML=DICE.map(x=>b(x,1)).join('');$('more').innerHTML=MORE.map(x=>b(x,0)).join('');
+const r=q?E.filter(e=>q.split(' ').every(w=>e.s.includes(w))):E.filter(e=>e.g==S.look);
+$('ents').innerHTML=r.map(e=>`<div class="ent" style="${e.c?`--c:var(--${e.c})`:''}"><h3><span>${e.t}</span>${e.vp?`<b>${e.vp}</b>`:''}</h3>${e.h}</div>`).join('')||'<p style="padding:20px 0">Nothing matches that. Try a single word, such as coin or barge.</p>'}
+const cnt=(k,v,m,l)=>`<span class="cnt"><button data-c="${k}" data-d="-1" data-m="${m}" aria-label="Fewer: ${l}"${v<=0?' disabled':''}>−</button><output>${v}</output><button data-c="${k}" data-d="1" data-m="${m}" aria-label="More: ${l}"${v>=m?' disabled':''}>+</button></span>`;
+const row=(a,b,i,sub)=>`<div class="row"><span>${i?`<span style="color:var(--${i})">${ic(i)}</span>`:''}<span>${a}${sub?` <em>${sub}</em>`:''}</span></span>${b}</div>`;
+const grp=(t,k)=>`<div class="grp"><h3>${t}</h3><b data-t="${k}"></b></div>`;
+function totals(){const ps=S.p.slice(0,S.players).map((p,i)=>!i&&S.sh.on?sheetP():p),c=ps.map(calc),top=Math.max(...c.map(x=>x.total)),tf=Math.max(...ps.filter((p,i)=>c[i].total==top).map(p=>p.fish));
+$('rank').style.setProperty('--n',S.players);
+$('rank').innerHTML=ps.map((p,i)=>`<button data-pl="${i}" aria-pressed="${i==S.cur}"><span class="nm">${esc(p.name)}</span><span class="big">${c[i].total}</span><small>${S.players==1?TIER.find(t=>c[i].total>=t[0])[1]:top>0&&c[i].total==top&&p.fish==tf?'Leading':'&nbsp;'}</small></button>`).join('');
+const m=c[S.cur];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=(m[e.dataset.t]??0)+' VP')}
+function score(){if(S.cur>=S.players)S.cur=0;const p=S.p[S.cur],num=(k,l,x)=>`<input class="num" type="number" inputmode="numeric" min="0" max="${x}" id="n-${k}" data-n="${k}" aria-label="${l}" value="${p[k]||''}" placeholder="0">`,
+tog=(k,v,l)=>`<button class="tog" data-g="${k}" aria-pressed="${!!v}" aria-label="${l}">${v?'Built':'No'}</button>`;
+$('card').innerHTML=`<div style="margin-top:14px"><input type="text" id="pname" maxlength="16" aria-label="Player name" value="${esc(p.name)}"></div>`
++(!S.cur&&S.sh.on?'<p class="note">Filled in from <a href="#sheet">your sheet</a>.</p>'+[['Fish','fish'],['Boats','boats'],['Licenses','lics'],['Buildings','blds'],['King Crab bonus','bonus']].map(x=>grp(...x)).join(''):grp('Fish','fish')+row('Fish caught',num('fish','Fish caught',150),'','on every boat')
++grp('Boats launched','boats')+BOATS.map(([k,n,v,m])=>row(n,cnt('boats.'+k,p.boats[k]||0,m,n+' boats'),k=='research'?'':k,v+' VP')).join('')
++grp('Licenses','lics')+FISH.map(([k,n,,v])=>row(n,cnt('lic.'+k,p.lic[k]||0,3,n+' licenses'),k,v+' VP at 3')).join('')
++row('King Crab',`<select id="kc" aria-label="King Crab bonus" style="width:190px;flex:none"><option value="">No license</option>${Object.entries(KC).map(([k,v])=>`<option value="${k}"${p.kc==k?' selected':''}>${v}</option>`).join('')}</select>`,'crab','5 VP')
++grp('Buildings','blds')+B8.map(([k,n,v])=>row(n,tog('b.'+k,p.b[k],n),'',v+' VP')).join('')
++row('Ama’s Bank &amp; Trust',cnt('ama',p.ama,3,'Ama’s boxes'),'','2 VP a box')
++row('Seafood Buffet',tog('buf',p.buf,'Seafood Buffet'))+(p.buf?row('Buffet hexes',cnt('hex',p.hex,5,'Buffet hexes')):'')
++(p.kc?grp('King Crab bonus','bonus')+(p.kc=='coins'?row('Coins filled',num('coins','Coins filled',118)):`<p>Worked out from the entries above: ${KC[p.kc]}, up to 10.</p>`):''))
++grp('Other','other')+row('Trophy and captain cards',num('other','Trophy and captain card points',60),'','if you use them');
+$('reset').innerHTML=confirmNew?'<button class="yes" data-new="1">Clear round and scores</button><button data-new="0">Keep them</button>':'<button data-new="?">New game</button>';totals();
+const m=calc(p);document.querySelector('[data-t=other]').textContent=p.other+' VP'}
+const show=()=>{const v=['turn','sheet','lookup','score'].find(x=>'#'+x==location.hash)||'turn';for(const x of['turn','sheet','lookup','score'])$('v-'+x).hidden=x!=v;
+document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));({turn,sheet,lookup:look,score})[v]()};
+const clear=()=>{const o=S;S=fresh();S.players=o.players;S.look=o.look;o.p.forEach((x,i)=>S.p[i].name=x.name)};
+const go=v=>{location.hash=v;show();scrollTo(0,0)};
+function start(d){let s=d&&d.p?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+S=Object.assign(fresh(),s&&Array.isArray(s.p)?s:{});S.p=[0,1,2,3].map(i=>Object.assign(blank(i),S.p[i]));S.sh=Object.assign(newSheet(),S.sh);S.hist=Array.isArray(S.hist)?S.hist:[];$('players').value=S.players;
+window.claude?.hot?.snapshot?.(()=>S);
+$('players').onchange=e=>{S.players=+e.target.value;save();show()};
+$('buoys').onclick=e=>{const b=e.target.closest('[data-r]');if(b){skip=false;S.round=+b.dataset.r;S.phase=0;save();turn()}};
+$('phases').onclick=e=>{const b=e.target.closest('[data-p]');if(b){skip=false;S.phase=+b.dataset.p;save();turn()}};
+$('next').onclick=step;
+$('v-sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset;
+if(a=='next')step();else if(a=='undo'){S.sh=JSON.parse(S.hist.pop());S.sh.msg=['Undone'];toast='';skip=false;save();sheet()}else act(a,v);
+document.querySelector(`[data-a="${a}"][data-v="${v||''}"]`)?.focus({preventScroll:true})};
+$('back').onclick=()=>{skip=false;if(S.phase==0){S.round--;S.phase=3}else S.phase-=S.phase==3&&!even()?2:1;save();turn()};
+$('over').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(!o)return;confirmOver=o=='ask';if(o=='all')clear();skip=false;if(o=='round'){S.round=1;S.phase=0;Object.assign(S.sh,{inc:{},fished:{},dice:{},msg:[]});S.hist=[]}save();turn();if(o=='all'||o=='round')scrollTo(0,0);else $('over').querySelector('button').focus({preventScroll:true})};
+$('q').oninput=look;
+$('v-lookup').onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.look=b.dataset.l;$('q').value='';save();look();$('ents').scrollIntoView({block:'nearest'})}};
+$('v-score').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=S.p[S.cur],D=b.dataset;const set=(k,f)=>{const[a,c]=k.split('.');c?p[a][c]=f(p[a][c]||0):p[a]=f(p[a])};let id;
+if(D.pl)S.cur=+D.pl;else if(D.c){set(D.c,v=>Math.max(0,Math.min(+D.m,v+ +D.d)));id=`[data-c="${D.c}"][data-d="${D.d}"]`}
+else if(D.g){set(D.g,v=>v?0:1);id=`[data-g="${D.g}"]`}
+else if(D.new){if(D.new=='1'){clear();confirmNew=false;save();return go('turn')}confirmNew=D.new=='?'}
+save();score();if(id)document.querySelector(id)?.focus({preventScroll:true})};
+$('v-score').oninput=e=>{const p=S.p[S.cur],t=e.target;if(t.dataset.n)p[t.dataset.n]=Math.max(0,Math.min(+t.max,Math.floor(+t.value)||0));else if(t.id=='pname')p.name=t.value.trim()||'Player '+(S.cur+1);else return;
+save();totals();document.querySelector('[data-t=other]').textContent=p.other+' VP'};
+$('v-score').onchange=e=>{if(e.target.id=='kc'){S.p[S.cur].kc=e.target.value;save();score();$('kc').focus({preventScroll:true})}else if(e.target.dataset.n)e.target.value=S.p[S.cur][e.target.dataset.n]||''};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
