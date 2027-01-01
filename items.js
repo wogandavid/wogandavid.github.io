@@ -28,20 +28,6 @@ const ITEMS = [
     ]
   },
   {
-    title: "Fleet Dice companion",
-    kind: "Board game aid",
-    year: "2026",
-    summary: "Keep your phone beside you while you play Fleet: The Dice Game. It walks through each round, explains every die and building, and adds up the final scores.",
-    link: "/fleet-dice/",
-    action: "Open the companion",
-    tags: ["Made for phones", "Saves your progress"],
-    image: "img/fleet-dice.png",
-    alt: "The companion on round 4, with a small red fishing boat sailing past a row of numbered buoys",
-    details: [
-      { title: "Good to know", text: "You need the physical game to play. This is an unofficial, fan-made aid. Your progress is saved in your own browser." }
-    ]
-  },
-  {
     title: "Super Baby Shake",
     kind: "3D game",
     year: "2027",
@@ -54,6 +40,20 @@ const ITEMS = [
     details: [
       { title: "What you can do", text: "Ruin a living room at 3 AM, a silent commuter train, a board meeting, a wedding and a 1,200-year-old temple. Bystanders react badly, and the damage is added up in yen. Never shake a real baby. This one is made of mochi." },
       { title: "How it was made", text: "It runs on Three.js, a tool for 3D in the browser. The people were made with MakeHuman, and the props and textures come from Poly Haven. The over-the-top style is a nod to Japanese arcade games about flipping tables." }
+    ]
+  },
+  {
+    title: "Fleet Dice companion",
+    kind: "Board game aid",
+    year: "2026",
+    summary: "Keep your phone beside you while you play Fleet: The Dice Game. It walks through each round, explains every die and building, and adds up the final scores.",
+    link: "/fleet-dice/",
+    action: "Open the companion",
+    tags: ["Made for phones", "Saves your progress"],
+    image: "img/fleet-dice.png",
+    alt: "The companion on round 4, with a small red fishing boat sailing past a row of numbered buoys",
+    details: [
+      { title: "Good to know", text: "You need the physical game to play. This is an unofficial, fan-made aid. Your progress is saved in your own browser." }
     ]
   }
 ];
