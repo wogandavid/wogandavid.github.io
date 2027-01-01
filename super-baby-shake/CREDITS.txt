@@ -1,0 +1,3 @@
+People: made with MakeHuman (makehumancommunity.org), exported characters are CC0.
+Props and surface textures: Poly Haven (polyhaven.com), CC0.
+3D engine: three.js r186, MIT licence.
